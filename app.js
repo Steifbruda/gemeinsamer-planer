@@ -1613,18 +1613,517 @@
         { title: "Ketchup", qty: "" },
         { title: "Senf", qty: "" }
       ]
+    },
+    {
+      match: ["feta pasta", "feta-pasta", "baked feta", "tomaten-frischkäse-pasta"],
+      items: [
+        { title: "Nudeln", qty: "500 g" },
+        { title: "Feta", qty: "1 Block" },
+        { title: "Cherrytomaten", qty: "2 Schalen" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Olivenöl", qty: "" },
+        { title: "Basilikum", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["lachsnudeln", "lachs pasta", "lachs-pasta", "tagliatelle lachs"],
+      items: [
+        { title: "Nudeln", qty: "500 g" },
+        { title: "Lachs", qty: "300 g" },
+        { title: "Sahne", qty: "200 ml" },
+        { title: "Spinat", qty: "1 Packung" },
+        { title: "Zitrone", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" }
+      ]
+    },
+    {
+      match: ["aglio e olio", "aglio olio"],
+      items: [
+        { title: "Spaghetti", qty: "500 g" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Olivenöl", qty: "" },
+        { title: "Chili", qty: "" },
+        { title: "Petersilie", qty: "1 Bund" },
+        { title: "Parmesan", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["arrabbiata"],
+      items: [
+        { title: "Penne", qty: "500 g" },
+        { title: "Dosentomaten", qty: "1 Dose" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Chili", qty: "" },
+        { title: "Basilikum", qty: "1 Bund" },
+        { title: "Parmesan", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["tortellini", "alla panna"],
+      items: [
+        { title: "Tortellini", qty: "500 g" },
+        { title: "Schinken", qty: "150 g" },
+        { title: "Sahne", qty: "200 ml" },
+        { title: "Parmesan", qty: "1 Stück" },
+        { title: "Erbsen", qty: "1 Dose/TK" }
+      ]
+    },
+    {
+      match: ["gnocchi"],
+      items: [
+        { title: "Gnocchi", qty: "500 g" },
+        { title: "Cherrytomaten", qty: "1 Schale" },
+        { title: "Mozzarella", qty: "1 Packung" },
+        { title: "Spinat", qty: "1 Packung" },
+        { title: "Schmand", qty: "1 Becher" },
+        { title: "Knoblauch", qty: "1 Knolle" }
+      ]
+    },
+    {
+      match: ["mac and cheese", "mac & cheese", "käsemakkaroni"],
+      items: [
+        { title: "Makkaroni", qty: "500 g" },
+        { title: "Cheddar-Käse", qty: "250 g" },
+        { title: "Milch", qty: "500 ml" },
+        { title: "Butter", qty: "" },
+        { title: "Mehl", qty: "" }
+      ]
+    },
+    {
+      match: ["nudelauflauf", "pasta-auflauf", "one-pot", "one pot"],
+      items: [
+        { title: "Nudeln", qty: "500 g" },
+        { title: "Brokkoli", qty: "1 Kopf" },
+        { title: "Schinken", qty: "150 g" },
+        { title: "Sahne", qty: "200 ml" },
+        { title: "Gemüsebrühe", qty: "" },
+        { title: "Gouda", qty: "200 g" }
+      ]
+    },
+    {
+      match: ["bauerntopf"],
+      items: [
+        { title: "Hackfleisch", qty: "500 g" },
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Tomatenmark", qty: "1 Tube" },
+        { title: "Gemüsebrühe", qty: "" }
+      ]
+    },
+    {
+      match: ["ofengemüse", "ofen-gemüse"],
+      items: [
+        { title: "Kartoffeln", qty: "500 g" },
+        { title: "Süßkartoffeln", qty: "2 Stück" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Zucchini", qty: "1 Stück" },
+        { title: "Karotten", qty: "3 Stück" },
+        { title: "Feta", qty: "1 Packung" },
+        { title: "Olivenöl", qty: "" }
+      ]
+    },
+    {
+      match: ["bratkartoffeln"],
+      items: [
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Speck", qty: "150 g" },
+        { title: "Zwiebeln", qty: "2 Stück" },
+        { title: "Eier", qty: "4 Stück" },
+        { title: "Schnittlauch", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["kartoffelgratin", "gratin"],
+      items: [
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Sahne", qty: "400 ml" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Käse", qty: "200 g" },
+        { title: "Butter", qty: "" }
+      ]
+    },
+    {
+      match: ["eier in senfsauce", "eier in senfsoße", "senfeier"],
+      items: [
+        { title: "Eier", qty: "6 Stück" },
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Milch", qty: "500 ml" },
+        { title: "Senf", qty: "1 Glas" },
+        { title: "Butter", qty: "" },
+        { title: "Mehl", qty: "" }
+      ]
+    },
+    {
+      match: ["fischstäbchen", "kartoffelpüree", "kartoffelbrei"],
+      items: [
+        { title: "Fischstäbchen", qty: "1 Packung" },
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Milch", qty: "250 ml" },
+        { title: "Butter", qty: "" },
+        { title: "Erbsen", qty: "1 Packung TK" }
+      ]
+    },
+    {
+      match: ["quesadilla", "quesadillas"],
+      items: [
+        { title: "Wraps", qty: "1 Packung" },
+        { title: "Cheddar-Käse", qty: "200 g" },
+        { title: "Mais", qty: "1 Dose" },
+        { title: "Bohnen", qty: "1 Dose" },
+        { title: "Hähnchen", qty: "300 g" },
+        { title: "Frischkäse", qty: "1 Packung" }
+      ]
+    },
+    {
+      match: ["burrito", "burritos"],
+      items: [
+        { title: "Wraps", qty: "1 Packung" },
+        { title: "Reis", qty: "300 g" },
+        { title: "Hackfleisch", qty: "400 g" },
+        { title: "Bohnen", qty: "1 Dose" },
+        { title: "Mais", qty: "1 Dose" },
+        { title: "Käse", qty: "1 Packung" },
+        { title: "Avocado", qty: "1 Stück" },
+        { title: "Schmand", qty: "1 Becher" }
+      ]
+    },
+    {
+      match: ["nachos", "überbackene nachos"],
+      items: [
+        { title: "Nachos", qty: "1 Tüte" },
+        { title: "Cheddar-Käse", qty: "200 g" },
+        { title: "Hackfleisch", qty: "300 g" },
+        { title: "Jalapeños", qty: "1 Glas" },
+        { title: "Avocado", qty: "1 Stück" },
+        { title: "Schmand", qty: "1 Becher" }
+      ]
+    },
+    {
+      match: ["hähnchen-gemüse-pfanne", "gemüsepfanne", "hähnchenpfanne"],
+      items: [
+        { title: "Hähnchen", qty: "400 g" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Zucchini", qty: "1 Stück" },
+        { title: "Champignons", qty: "1 Schale" },
+        { title: "Sojasoße", qty: "" },
+        { title: "Reis", qty: "400 g" }
+      ]
+    },
+    {
+      match: ["geschnetzeltes", "putengeschnetzeltes", "zürcher geschnetzeltes"],
+      items: [
+        { title: "Putenbrust", qty: "400 g" },
+        { title: "Champignons", qty: "1 Schale" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Sahne", qty: "200 ml" },
+        { title: "Spätzle", qty: "500 g" }
+      ]
+    },
+    {
+      match: ["gulasch"],
+      items: [
+        { title: "Gulasch", qty: "500 g" },
+        { title: "Zwiebeln", qty: "3 Stück" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Tomatenmark", qty: "1 Tube" },
+        { title: "Paprikapulver", qty: "" },
+        { title: "Nudeln", qty: "500 g" }
+      ]
+    },
+    {
+      match: ["frikadellen", "buletten", "fleischpflanzerl"],
+      items: [
+        { title: "Hackfleisch", qty: "500 g" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Ei", qty: "1 Stück" },
+        { title: "Brötchen", qty: "1 Stück" },
+        { title: "Senf", qty: "" },
+        { title: "Kartoffeln", qty: "1 kg" }
+      ]
+    },
+    {
+      match: ["currywurst"],
+      items: [
+        { title: "Bratwurst", qty: "4 Stück" },
+        { title: "Ketchup", qty: "1 Flasche" },
+        { title: "Curry", qty: "" },
+        { title: "Pommes", qty: "1 Packung TK" }
+      ]
+    },
+    {
+      match: ["käse-lauch-suppe", "käselauchsuppe", "lauchsuppe"],
+      items: [
+        { title: "Hackfleisch", qty: "500 g" },
+        { title: "Lauch", qty: "2 Stangen" },
+        { title: "Schmelzkäse", qty: "2 Packungen" },
+        { title: "Gemüsebrühe", qty: "" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Baguette", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["tomatensuppe"],
+      items: [
+        { title: "Passata", qty: "1 Flasche" },
+        { title: "Tomaten", qty: "500 g" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Sahne", qty: "100 ml" },
+        { title: "Baguette", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["kürbissuppe"],
+      items: [
+        { title: "Kürbis", qty: "1 Stück" },
+        { title: "Karotten", qty: "2 Stück" },
+        { title: "Kartoffeln", qty: "2 Stück" },
+        { title: "Ingwer", qty: "1 Stück" },
+        { title: "Kokosmilch", qty: "1 Dose" },
+        { title: "Gemüsebrühe", qty: "" }
+      ]
+    },
+    {
+      match: ["linsensuppe", "linseneintopf"],
+      items: [
+        { title: "Linsen", qty: "300 g" },
+        { title: "Karotten", qty: "2 Stück" },
+        { title: "Kartoffeln", qty: "3 Stück" },
+        { title: "Lauch", qty: "1 Stange" },
+        { title: "Würstchen", qty: "1 Packung" },
+        { title: "Gemüsebrühe", qty: "" }
+      ]
+    },
+    {
+      match: ["hühnersuppe"],
+      items: [
+        { title: "Hähnchen", qty: "500 g" },
+        { title: "Karotten", qty: "3 Stück" },
+        { title: "Sellerie", qty: "1 Stück" },
+        { title: "Lauch", qty: "1 Stange" },
+        { title: "Suppennudeln", qty: "1 Packung" }
+      ]
+    },
+    {
+      match: ["gebratener reis", "fried rice"],
+      items: [
+        { title: "Reis", qty: "400 g" },
+        { title: "Eier", qty: "3 Stück" },
+        { title: "Karotten", qty: "2 Stück" },
+        { title: "Erbsen", qty: "1 Packung TK" },
+        { title: "Lauch", qty: "1 Stange" },
+        { title: "Sojasoße", qty: "1 Flasche" }
+      ]
+    },
+    {
+      match: ["süß-sauer", "süß sauer"],
+      items: [
+        { title: "Hähnchen", qty: "400 g" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Ananas", qty: "1 Dose" },
+        { title: "Reis", qty: "400 g" },
+        { title: "Sojasoße", qty: "" },
+        { title: "Ketchup", qty: "" }
+      ]
+    },
+    {
+      match: ["pad thai"],
+      items: [
+        { title: "Reisnudeln", qty: "250 g" },
+        { title: "Hähnchen", qty: "300 g" },
+        { title: "Eier", qty: "2 Stück" },
+        { title: "Erdnüsse", qty: "1 Packung" },
+        { title: "Limette", qty: "1 Stück" },
+        { title: "Sojasoße", qty: "" }
+      ]
+    },
+    {
+      match: ["ramen"],
+      items: [
+        { title: "Ramen-Nudeln", qty: "2 Packungen" },
+        { title: "Eier", qty: "2 Stück" },
+        { title: "Champignons", qty: "1 Schale" },
+        { title: "Spinat", qty: "1 Bund" },
+        { title: "Gemüsebrühe", qty: "" },
+        { title: "Sojasoße", qty: "" }
+      ]
+    },
+    {
+      match: ["teriyaki"],
+      items: [
+        { title: "Hähnchen", qty: "400 g" },
+        { title: "Reis", qty: "400 g" },
+        { title: "Brokkoli", qty: "1 Kopf" },
+        { title: "Sojasoße", qty: "" },
+        { title: "Honig", qty: "" },
+        { title: "Knoblauch", qty: "1 Knolle" }
+      ]
+    },
+    {
+      match: ["shakshuka"],
+      items: [
+        { title: "Eier", qty: "4 Stück" },
+        { title: "Dosentomaten", qty: "1 Dose" },
+        { title: "Paprika", qty: "1 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Feta", qty: "1 Packung" },
+        { title: "Fladenbrot", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["ratatouille"],
+      items: [
+        { title: "Zucchini", qty: "1 Stück" },
+        { title: "Aubergine", qty: "1 Stück" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Dosentomaten", qty: "1 Dose" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" }
+      ]
+    },
+    {
+      match: ["maultaschen"],
+      items: [
+        { title: "Maultaschen", qty: "1 Packung" },
+        { title: "Eier", qty: "3 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Schnittlauch", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["schupfnudeln"],
+      items: [
+        { title: "Schupfnudeln", qty: "500 g" },
+        { title: "Sauerkraut", qty: "1 Dose" },
+        { title: "Speck", qty: "150 g" },
+        { title: "Zwiebeln", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["bruschetta"],
+      items: [
+        { title: "Baguette", qty: "1 Stück" },
+        { title: "Tomaten", qty: "4 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Basilikum", qty: "1 Bund" },
+        { title: "Olivenöl", qty: "" }
+      ]
+    },
+    {
+      match: ["caprese", "tomate mozzarella"],
+      items: [
+        { title: "Tomaten", qty: "4 Stück" },
+        { title: "Mozzarella", qty: "2 Packungen" },
+        { title: "Basilikum", qty: "1 Bund" },
+        { title: "Balsamico", qty: "" },
+        { title: "Olivenöl", qty: "" }
+      ]
+    },
+    {
+      match: ["couscous"],
+      items: [
+        { title: "Couscous", qty: "300 g" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Tomaten", qty: "2 Stück" },
+        { title: "Feta", qty: "1 Packung" },
+        { title: "Zitrone", qty: "1 Stück" },
+        { title: "Petersilie", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["kartoffelsalat"],
+      items: [
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Gewürzgurken", qty: "1 Glas" },
+        { title: "Mayo", qty: "1 Glas" },
+        { title: "Senf", qty: "" },
+        { title: "Würstchen", qty: "1 Packung" }
+      ]
+    },
+    {
+      match: ["nudelsalat"],
+      items: [
+        { title: "Nudeln", qty: "500 g" },
+        { title: "Cherrytomaten", qty: "1 Schale" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Mais", qty: "1 Dose" },
+        { title: "Feta", qty: "1 Packung" },
+        { title: "Pesto", qty: "1 Glas" }
+      ]
+    },
+    {
+      match: ["abendbrot", "vesper"],
+      items: [
+        { title: "Brot", qty: "1 Laib" },
+        { title: "Butter", qty: "" },
+        { title: "Käse", qty: "1 Packung" },
+        { title: "Schinken", qty: "1 Packung" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Tomaten", qty: "1 Schale" },
+        { title: "Radieschen", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["kaiserschmarrn"],
+      items: [
+        { title: "Mehl", qty: "250 g" },
+        { title: "Eier", qty: "4 Stück" },
+        { title: "Milch", qty: "300 ml" },
+        { title: "Zucker", qty: "" },
+        { title: "Butter", qty: "" },
+        { title: "Apfelmus", qty: "1 Glas" }
+      ]
+    },
+    {
+      match: ["milchreis"],
+      items: [
+        { title: "Milchreis", qty: "250 g" },
+        { title: "Milch", qty: "1 l" },
+        { title: "Zucker", qty: "" },
+        { title: "Zimt", qty: "" },
+        { title: "Apfelmus", qty: "1 Glas" }
+      ]
+    },
+    {
+      match: ["waffeln"],
+      items: [
+        { title: "Mehl", qty: "250 g" },
+        { title: "Eier", qty: "3 Stück" },
+        { title: "Butter", qty: "125 g" },
+        { title: "Milch", qty: "250 ml" },
+        { title: "Zucker", qty: "" },
+        { title: "Backpulver", qty: "" }
+      ]
+    },
+    {
+      match: ["grillen", "bbq"],
+      items: [
+        { title: "Bratwurst", qty: "1 Packung" },
+        { title: "Steak", qty: "2 Stück" },
+        { title: "Baguette", qty: "1 Stück" },
+        { title: "Kräuterbutter", qty: "1 Packung" },
+        { title: "Salat", qty: "1 Kopf" },
+        { title: "BBQ-Soße", qty: "1 Flasche" }
+      ]
     }
   ];
 
   function findRecipeIngredients(mealName) {
     const clean = String(mealName || "").toLowerCase().trim();
     if (!clean) return null;
+    let bestItems = null;
+    let bestLen = 0;
     for (const recipe of RECIPE_INGREDIENTS) {
-      if (recipe.match.some(m => clean.includes(m))) {
-        return recipe.items;
+      for (const m of recipe.match) {
+        if (clean.includes(m) && m.length > bestLen) {
+          bestLen = m.length;
+          bestItems = recipe.items;
+        }
       }
     }
-    return null;
+    return bestItems;
   }
 
   function addMealToShoppingList(mealName) {
