@@ -285,7 +285,8 @@ button {
 }
 
 :root[data-theme="dark"] .bottom-nav {
-  background: rgba(25, 30, 42, 0.94);
+  background: rgba(25, 30, 42, 0.90);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
 }
 
 :root[data-theme="dark"] input[type="text"],
@@ -1213,13 +1214,18 @@ textarea:focus {
 .bottom-nav {
   display: none;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 14px;
+  right: 14px;
+  max-width: 460px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(24, 28, 36, 0.12);
   z-index: 25;
 }
 
@@ -1227,11 +1233,12 @@ textarea:focus {
   flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 4px;
-  border-radius: 10px;
-  font-size: 0.82rem;
+  padding: 11px 6px;
+  border-radius: 14px;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .bottom-tab.is-active {
@@ -1288,7 +1295,11 @@ textarea:focus {
     display: none;
   }
 
+  .main-content {
+    padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+  }
+
   .toast {
-    bottom: 76px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
