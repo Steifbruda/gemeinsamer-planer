@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZuZweit – Gemeinsamer Planer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="dot dot-p1"></span>
+          <span class="dot dot-p2"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">ZuZweit</h1>
+          <p class="brand-subtitle" id="header-subtitle">Gemeinsamer Planer</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button class="nav-tab is-active" data-view="overview" type="button">Übersicht</button>
+        <button class="nav-tab" data-view="calendar" type="button">Kalender</button>
+        <button class="nav-tab" data-view="shopping" type="button">
+          Einkauf
+          <span class="nav-badge" id="shopping-badge" hidden>0</span>
+        </button>
+        <button class="nav-tab" data-view="savings" type="button">Sparziele</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="sync-pill" id="sync-status-btn" type="button" title="Synchronisation einrichten">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">Lokal</span>
+        </button>
+        <div class="person-switch" role="group" aria-label="Aktive Person wählen">
+          <button class="person-chip is-active" data-person="p1" id="chip-p1" type="button">
+            <span class="avatar avatar-p1" id="avatar-p1">A</span>
+            <span class="person-name" id="name-p1">Alex</span>
+          </button>
+          <button class="person-chip" data-person="p2" id="chip-p2" type="button">
+            <span class="avatar avatar-p2" id="avatar-p2">S</span>
+            <span class="person-name" id="name-p2">Sam</span>
+          </button>
+        </div>
+        <button class="icon-btn" id="open-settings-btn" type="button" title="Einstellungen & Backup" aria-label="Einstellungen & Backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- OVERVIEW -->
+      <section class="view is-active" id="view-overview" aria-label="Übersicht">
+        <div class="view-header">
+          <div>
+            <h2 id="overview-greeting">Guten Abend</h2>
+            <p class="muted" id="overview-date"></p>
+          </div>
+          <div class="quick-stats">
+            <div class="stat-pill">
+              <span class="stat-label">Offene Einkäufe</span>
+              <strong id="stat-open-items">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Gesamt gespart</span>
+              <strong id="stat-total-saved">0 €</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Upcoming Events Card -->
+          <article class="card">
+            <div class="card-head">
+              <h3>Nächste Termine</h3>
+              <button class="text-btn" data-goto="calendar" type="button">Kalender öffnen →</button>
+            </div>
+            <div id="overview-events" class="stack-list"></div>
+            <button class="btn btn-subtle btn-full mt-sm" id="overview-add-event" type="button">+ Termin hinzufügen</button>
+          </article>
+
+          <!-- Shopping Preview Card -->
+          <article class="card">
+            <div class="card-head">
+              <h3>Einkaufsliste</h3>
+              <button class="text-btn" data-goto="shopping" type="button">Alle anzeigen →</button>
+            </div>
+            <form class="inline-add" id="overview-shopping-form">
+              <input type="text" id="overview-shopping-input" placeholder="Schnell hinzufügen (z. B. Hafermilch)…" autocomplete="off" />
+              <button class="btn btn-primary" type="submit">Hinzufügen</button>
+            </form>
+            <div id="overview-shopping" class="stack-list mt-sm"></div>
+          </article>
+
+          <!-- Savings Preview Card -->
+          <article class="card card-span-2">
+            <div class="card-head">
+              <h3>Gemeinsame Sparziele</h3>
+              <button class="text-btn" data-goto="savings" type="button">Verwalten →</button>
+            </div>
+            <div id="overview-savings" class="savings-preview-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view" id="view-calendar" aria-label="Geteilter Kalender">
+        <div class="view-header">
+          <div>
+            <h2>Geteilter Kalender</h2>
+            <p class="muted">Termine für euch beide auf einen Blick.</p>
+          </div>
+          <div class="calendar-controls">
+            <div class="month-nav">
+              <button class="icon-btn" id="cal-prev" type="button" aria-label="Vorheriger Monat">‹</button>
+              <strong id="cal-month-label">Monat</strong>
+              <button class="icon-btn" id="cal-next" type="button" aria-label="Nächster Monat">›</button>
+            </div>
+            <button class="btn btn-subtle" id="cal-today" type="button">Heute</button>
+            <button class="btn btn-primary" id="cal-add-btn" type="button">+ Termin</button>
+          </div>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><i class="legend-dot is-both"></i> Beide</span>
+          <span class="legend-item"><i class="legend-dot is-p1"></i> <span id="legend-p1">Alex</span></span>
+          <span class="legend-item"><i class="legend-dot is-p2"></i> <span id="legend-p2">Sam</span></span>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="card calendar-card">
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+
+          <aside class="card agenda-card">
+            <div class="card-head">
+              <h3 id="agenda-title">Ausgewählter Tag</h3>
+              <button class="text-btn" id="agenda-add-btn" type="button">+ Hinzufügen</button>
+            </div>
+            <div id="agenda-list" class="stack-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SHOPPING -->
+      <section class="view" id="view-shopping" aria-label="Einkaufsliste">
+        <div class="view-header">
+          <div>
+            <h2>Einkaufsliste</h2>
+            <p class="muted">Schlank, schnell abgehakt, ohne Kategorien-Overkill.</p>
+          </div>
+          <div class="shopping-header-actions">
+            <button class="btn btn-subtle" id="clear-checked-btn" type="button">Erledigte entfernen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <form class="shopping-form" id="shopping-form">
+            <input type="text" id="shopping-title" placeholder="Was wird gebraucht? (z. B. Äpfel, Kaffee…)" required autocomplete="off" />
+            <input type="text" id="shopping-qty" class="input-qty" placeholder="Menge (optional)" autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Hinzufügen</button>
+          </form>
+
+          <div class="filter-bar">
+            <div class="segmented" role="tablist" aria-label="Filter">
+              <button class="seg-btn is-active" data-filter="all" type="button">Alle</button>
+              <button class="seg-btn" data-filter="open" type="button">Offen</button>
+              <button class="seg-btn" data-filter="done" type="button">Erledigt</button>
+            </div>
+            <span class="muted small" id="shopping-summary">0 offen</span>
+          </div>
+
+          <ul id="shopping-list" class="shopping-list"></ul>
+        </div>
+      </section>
+
+      <!-- SAVINGS -->
+      <section class="view" id="view-savings" aria-label="Gemeinsame Sparziele">
+        <div class="view-header">
+          <div>
+            <h2>Gemeinsame Sparziele</h2>
+            <p class="muted">Schritt für Schritt zusammen ansparen.</p>
+          </div>
+          <button class="btn btn-primary" id="savings-add-btn" type="button">+ Sparziel</button>
+        </div>
+
+        <div class="card savings-summary-bar">
+          <div>
+            <span class="stat-label">Gemeinsam gespart</span>
+            <div class="big-number" id="savings-total-current">0 €</div>
+          </div>
+          <div class="summary-divider"></div>
+          <div>
+            <span class="stat-label">Gesamtziel</span>
+            <div class="big-number muted-number" id="savings-total-target">0 €</div>
+          </div>
+          <div class="summary-progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="savings-total-bar" style="width: 0%"></div>
+            </div>
+            <span class="muted small" id="savings-total-pct">0 % erreicht</span>
+          </div>
+        </div>
+
+        <div id="savings-grid" class="savings-grid"></div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-tab is-active" data-view="overview" type="button">
+        <span>Übersicht</span>
+      </button>
+      <button class="bottom-tab" data-view="calendar" type="button">
+        <span>Kalender</span>
+      </button>
+      <button class="bottom-tab" data-view="shopping" type="button">
+        <span>Einkauf</span>
+      </button>
+      <button class="bottom-tab" data-view="savings" type="button">
+        <span>Sparziele</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal: Event -->
+  <dialog class="modal" id="event-modal">
+    <form method="dialog" class="modal-card" id="event-form">
+      <div class="modal-head">
+        <h3 id="event-modal-title">Neuer Termin</h3>
+        <button class="icon-btn" type="button" data-close="event-modal" aria-label="Schließen">×</button>
+      </div>
+      <input type="hidden" id="event-id" />
+      <label class="field">
+        <span>Titel</span>
+        <input type="text" id="event-title" placeholder="z. B. Abendessen, Zahnarzt, Ausflug" required />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Datum</span>
+          <input type="date" id="event-date" required />
+        </label>
+        <label class="field">
+          <span>Uhrzeit (optional)</span>
+          <input type="time" id="event-time" />
+        </label>
+      </div>
+      <fieldset class="field">
+        <legend>Für wen?</legend>
+        <div class="who-picker">
+          <label class="who-option">
+            <input type="radio" name="event-who" value="both" checked />
+            <span><i class="legend-dot is-both"></i> Beide</span>
+          </label>
+          <label class="who-option">
+            <input type="radio" name="event-who" value="p1" />
+            <span><i class="legend-dot is-p1"></i> <em id="event-who-p1">Alex</em></span>
+          </label>
+          <label class="who-option">
+            <input type="radio" name="event-who" value="p2" />
+            <span><i class="legend-dot is-p2"></i> <em id="event-who-p2">Sam</em></span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span>Notiz (optional)</span>
+        <textarea id="event-note" rows="2" placeholder="Ort oder kurze Info…"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-danger-subtle" type="button" id="event-delete-btn" hidden>Löschen</button>
+        <div class="spacer"></div>
+        <button class="btn btn-subtle" type="button" data-close="event-modal">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Savings Goal -->
+  <dialog class="modal" id="goal-modal">
+    <form method="dialog" class="modal-card" id="goal-form">
+      <div class="modal-head">
+        <h3 id="goal-modal-title">Neues Sparziel</h3>
+        <button class="icon-btn" type="button" data-close="goal-modal" aria-label="Schließen">×</button>
+      </div>
+      <input type="hidden" id="goal-id" />
+      <label class="field">
+        <span>Bezeichnung</span>
+        <input type="text" id="goal-title" placeholder="z. B. Urlaub Lissabon, Neues Sofa" required />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Zielbetrag (€)</span>
+          <input type="number" id="goal-target" min="1" step="0.01" placeholder="1500" required />
+        </label>
+        <label class="field">
+          <span>Aktuell gespart (€)</span>
+          <input type="number" id="goal-saved" min="0" step="0.01" placeholder="0" value="0" />
+        </label>
+      </div>
+      <label class="field">
+        <span>Zieldatum (optional)</span>
+        <input type="date" id="goal-deadline" />
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-danger-subtle" type="button" id="goal-delete-btn" hidden>Löschen</button>
+        <div class="spacer"></div>
+        <button class="btn btn-subtle" type="button" data-close="goal-modal">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Settings & Backup -->
+  <dialog class="modal" id="settings-modal">
+    <form method="dialog" class="modal-card" id="settings-form">
+      <div class="modal-head">
+        <h3>Einstellungen & Sync</h3>
+        <button class="icon-btn" type="button" data-close="settings-modal" aria-label="Schließen">×</button>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span>Person 1</span>
+          <input type="text" id="setting-p1" maxlength="20" required />
+        </label>
+        <label class="field">
+          <span>Person 2</span>
+          <input type="text" id="setting-p2" maxlength="20" required />
+        </label>
+      </div>
+
+      <div class="sync-section">
+        <div class="sync-section-head">
+          <strong>Live-Sync (Supabase)</strong>
+          <span class="sync-state-badge" id="sync-modal-badge">Lokal</span>
+        </div>
+        <p class="muted small">Tragt auf beiden Geräten dieselbe URL, denselben Key und denselben Raum-Code ein. Änderungen erscheinen sofort auf beiden Geräten.</p>
+        <label class="field">
+          <span>Supabase URL</span>
+          <input type="url" id="sync-url" placeholder="https://xyz.supabase.co" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Anon / Publishable Key</span>
+          <input type="text" id="sync-key" placeholder="eyJhbGciOi..." autocomplete="off" />
+        </label>
+        <div class="field">
+          <span>Gemeinsamer Raum-Code</span>
+          <div class="inline-add">
+            <input type="text" id="sync-room" placeholder="z. B. unser-planer-9k4m2x" autocomplete="off" />
+            <button class="btn btn-subtle" type="button" id="sync-gen-room">Neu</button>
+          </div>
+        </div>
+        <div class="backup-actions">
+          <button class="btn btn-primary" type="button" id="sync-connect-btn">Verbinden & syncen</button>
+          <button class="btn btn-subtle" type="button" id="sync-disconnect-btn" hidden>Trennen</button>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <p class="muted small">Zusätzlich wird alles lokal im Browser gespeichert. Per JSON-Backup könnt ihr euren Stand jederzeit sichern.</p>
+      <div class="backup-actions">
+        <button class="btn btn-subtle" type="button" id="export-btn">Backup exportieren (.json)</button>
+        <label class="btn btn-subtle file-btn">
+          Backup importieren
+          <input type="file" id="import-input" accept="application/json" hidden />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger-subtle" type="button" id="reset-btn">Beispieldaten laden</button>
+        <div class="spacer"></div>
+        <button class="btn btn-subtle" type="button" data-close="settings-modal">Schließen</button>
+        <button class="btn btn-primary" type="submit">Namen speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
