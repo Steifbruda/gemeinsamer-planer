@@ -341,29 +341,38 @@
 
       <div class="sync-section">
         <div class="sync-section-head">
-          <strong>Live-Sync (Supabase)</strong>
+          <strong>Live-Sync & Teilen</strong>
           <span class="sync-state-badge" id="sync-modal-badge">Lokal</span>
         </div>
-        <p class="muted small">Tragt auf beiden Geräten dieselbe URL, denselben Key und denselben Raum-Code ein. Änderungen erscheinen sofort auf beiden Geräten.</p>
-        <label class="field">
-          <span>Supabase URL</span>
-          <input type="url" id="sync-url" placeholder="https://xyz.supabase.co" autocomplete="off" />
-        </label>
-        <label class="field">
-          <span>Anon / Publishable Key</span>
-          <input type="text" id="sync-key" placeholder="eyJhbGciOi..." autocomplete="off" />
-        </label>
+        <p class="muted small">Alle Namen, Termine, Einkäufe und Sparziele werden automatisch im Raum gespeichert. Schicke den Einladungslink ans zweite Gerät — dort ist alles sofort eingerichtet.</p>
+
         <div class="field">
           <span>Gemeinsamer Raum-Code</span>
           <div class="inline-add">
-            <input type="text" id="sync-room" placeholder="z. B. unser-planer-9k4m2x" autocomplete="off" />
+            <input type="text" id="sync-room" placeholder="z. B. zuzweit-abc123-xyz789" autocomplete="off" />
             <button class="btn btn-subtle" type="button" id="sync-gen-room">Neu</button>
           </div>
         </div>
+
         <div class="backup-actions">
           <button class="btn btn-primary" type="button" id="sync-connect-btn">Verbinden & syncen</button>
+          <button class="btn btn-subtle" type="button" id="sync-share-btn" hidden>Einladungslink kopieren</button>
           <button class="btn btn-subtle" type="button" id="sync-disconnect-btn" hidden>Trennen</button>
         </div>
+
+        <details class="sync-advanced" id="sync-advanced">
+          <summary>Supabase-Verbindung (URL & Key)</summary>
+          <div class="sync-advanced-body">
+            <label class="field">
+              <span>Supabase URL</span>
+              <input type="url" id="sync-url" placeholder="https://xyz.supabase.co" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Publishable / Anon Key</span>
+              <input type="text" id="sync-key" placeholder="sb_publishable_..." autocomplete="off" />
+            </label>
+          </div>
+        </details>
       </div>
 
       <div class="section-divider"></div>

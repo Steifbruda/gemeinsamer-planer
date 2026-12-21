@@ -1087,6 +1087,26 @@ textarea:focus {
   background: var(--border);
 }
 
+.sync-advanced {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.sync-advanced summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+}
+
+.sync-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .file-btn {
   cursor: pointer;
 }

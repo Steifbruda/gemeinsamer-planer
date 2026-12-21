@@ -124,25 +124,47 @@
   let selectedDate = todayISO();
   let toastTimer = null;
 
+  function parseRoomFromHash() {
+    const hash = window.location.hash || "";
+    const match = hash.match(/room=([^&]+)/);
+    return match ? decodeURIComponent(match[1]).trim() : "";
+  }
+
+  function setRoomInHash(room) {
+    const clean = (room || "").trim();
+    if (!clean) {
+      if (window.location.hash.includes("room=")) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      return;
+    }
+    const nextHash = `#room=${encodeURIComponent(clean)}`;
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, "", nextHash);
+    }
+  }
+
+  function normalizeSupabaseUrl(raw) {
+    return (raw || "")
+      .trim()
+      .replace(/\/rest\/v1\/?$/i, "")
+      .replace(/\/+$/, "");
+  }
+
   function loadSyncConfig() {
     const defaults = window.ZUZWEIT_CONFIG || {};
+    const hashRoom = parseRoomFromHash();
+    let stored = {};
     try {
       const raw = localStorage.getItem(SYNC_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          url: (parsed.url || "").trim(),
-          key: (parsed.key || "").trim(),
-          room: (parsed.room || "").trim()
-        };
-      }
+      if (raw) stored = JSON.parse(raw) || {};
     } catch {
-      // ignore
+      stored = {};
     }
     return {
-      url: (defaults.supabaseUrl || "").trim(),
-      key: (defaults.supabaseAnonKey || "").trim(),
-      room: (defaults.roomCode || "").trim()
+      url: normalizeSupabaseUrl(stored.url || defaults.supabaseUrl || ""),
+      key: (stored.key || defaults.supabaseAnonKey || "").trim(),
+      room: (hashRoom || stored.room || defaults.roomCode || "").trim()
     };
   }
 
@@ -156,6 +178,7 @@
     const label = document.getElementById("sync-label");
     const badge = document.getElementById("sync-modal-badge");
     const disconnectBtn = document.getElementById("sync-disconnect-btn");
+    const shareBtn = document.getElementById("sync-share-btn");
 
     const textMap = {
       local: "Lokal",
@@ -177,7 +200,10 @@
       badge.classList.toggle("is-error", status === "error");
     }
     if (disconnectBtn) {
-      disconnectBtn.hidden = !(syncConfig.url && syncConfig.key && syncConfig.room);
+      disconnectBtn.hidden = !syncConfig.room;
+    }
+    if (shareBtn) {
+      shareBtn.hidden = !syncConfig.room;
     }
   }
 
@@ -207,19 +233,26 @@
     syncChannel = null;
     supabaseClient = null;
     if (clearStorage) {
-      syncConfig = { url: "", key: "", room: "" };
+      const defaults = window.ZUZWEIT_CONFIG || {};
+      syncConfig = {
+        url: normalizeSupabaseUrl(defaults.supabaseUrl || ""),
+        key: (defaults.supabaseAnonKey || "").trim(),
+        room: ""
+      };
       localStorage.removeItem(SYNC_STORAGE_KEY);
+      setRoomInHash("");
     }
     setSyncStatus("local");
   }
 
   async function connectSync(config, { pushIfEmpty = true, notify = true } = {}) {
-    const url = (config.url || "").trim().replace(/\/+$/, "");
-    const key = (config.key || "").trim();
+    const defaults = window.ZUZWEIT_CONFIG || {};
+    const url = normalizeSupabaseUrl(config.url || defaults.supabaseUrl || "");
+    const key = (config.key || defaults.supabaseAnonKey || "").trim();
     const room = (config.room || "").trim();
 
     if (!url || !key || !room) {
-      if (notify) showToast("Bitte URL, Key und Raum-Code ausfüllen");
+      if (notify) showToast("Bitte Raum-Code eintragen (oder auf Neu klicken)");
       return;
     }
 
@@ -232,6 +265,7 @@
     await disconnectSync(false);
     syncConfig = { url, key, room };
     saveSyncConfig();
+    setRoomInHash(room);
     setSyncStatus("syncing");
 
     try {
@@ -833,6 +867,8 @@
     document.getElementById("sync-url").value = syncConfig.url || "";
     document.getElementById("sync-key").value = syncConfig.key || "";
     document.getElementById("sync-room").value = syncConfig.room || "";
+    const adv = document.getElementById("sync-advanced");
+    if (adv) adv.open = !(syncConfig.url && syncConfig.key);
     setSyncStatus(syncStatus);
     document.getElementById("settings-modal").showModal();
   }
@@ -897,12 +933,27 @@
       room: document.getElementById("sync-room").value
     });
   });
+  document.getElementById("sync-share-btn").addEventListener("click", async () => {
+    const room = (document.getElementById("sync-room").value || syncConfig.room || "").trim();
+    if (!room) {
+      showToast("Bitte zuerst einen Raum-Code verbinden");
+      return;
+    }
+    const base = window.location.href.split("#")[0];
+    const inviteUrl = `${base}#room=${encodeURIComponent(room)}`;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      showToast("Einladungslink kopiert!");
+    } catch {
+      prompt("Einladungslink kopieren:", inviteUrl);
+    }
+  });
   document.getElementById("sync-disconnect-btn").addEventListener("click", async () => {
     await disconnectSync(true);
-    document.getElementById("sync-url").value = "";
-    document.getElementById("sync-key").value = "";
+    document.getElementById("sync-url").value = syncConfig.url || "";
+    document.getElementById("sync-key").value = syncConfig.key || "";
     document.getElementById("sync-room").value = "";
-    showToast("Sync getrennt – weiter lokal gespeichert");
+    showToast("Raum getrennt – weiter lokal gespeichert");
   });
   document.getElementById("overview-add-event").addEventListener("click", () => openEventModal(null, todayISO()));
   document.getElementById("cal-add-btn").addEventListener("click", () => openEventModal(null, selectedDate));
@@ -1114,7 +1165,7 @@
     document.getElementById("settings-modal").close();
     render();
     syncRoomNames();
-    showToast("Namen gespeichert");
+    showToast(isSyncActive() ? "Namen gespeichert & synchronisiert" : "Namen gespeichert");
   });
 
   document.getElementById("export-btn").addEventListener("click", () => {
