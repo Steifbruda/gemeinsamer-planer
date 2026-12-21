@@ -1,7 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="116" fill="#f6f5f1"/>
-  <rect x="24" y="24" width="464" height="464" rx="96" fill="#ffffff" stroke="#e4e0d6" stroke-width="6"/>
-  <circle cx="204" cy="256" r="108" fill="#3b7a68"/>
-  <circle cx="308" cy="256" r="108" fill="#c46d52" stroke="#ffffff" stroke-width="18"/>
-  <circle cx="308" cy="256" r="108" fill="#c46d52" opacity="0.92"/>
+  <defs>
+    <linearGradient id="calHead" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b78b5"/>
+      <stop offset="100%" stop-color="#cf658c"/>
+    </linearGradient>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e89c5"/>
+      <stop offset="100%" stop-color="#cf658c"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="116" fill="#f7f6fa"/>
+  <!-- Calendar body -->
+  <rect x="64" y="102" width="384" height="346" rx="52" fill="#ffffff" stroke="#e4e0ec" stroke-width="8"/>
+  <!-- Calendar header -->
+  <path d="M64 154c0-28.7 23.3-52 52-52h280c28.7 0 52 23.3 52 52v54H64v-54z" fill="url(#calHead)"/>
+  <!-- Calendar rings -->
+  <rect x="150" y="64" width="34" height="72" rx="17" fill="#3b78b5" stroke="#f7f6fa" stroke-width="8"/>
+  <rect x="328" y="64" width="34" height="72" rx="17" fill="#cf658c" stroke="#f7f6fa" stroke-width="8"/>
+  <!-- Heart -->
+  <path d="M256 268c-22-30-64-16-64 18 0 28 32 50 64 74 32-24 64-46 64-74 0-34-42-48-64-18z" fill="url(#heartGrad)"/>
+  <!-- Initials -->
+  <text x="148" y="346" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="112" font-weight="800" fill="#3b78b5">S</text>
+  <text x="364" y="346" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="112" font-weight="800" fill="#cf658c">L</text>
 </svg>

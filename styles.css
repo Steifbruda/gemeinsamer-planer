@@ -1,26 +1,26 @@
 :root {
-  --bg: #f6f5f1;
+  --bg: #f6f6fa;
   --surface: #ffffff;
-  --surface-subtle: #efede7;
-  --border: #e4e0d6;
-  --text: #1f2320;
-  --muted: #676c66;
+  --surface-subtle: #ededf4;
+  --border: #e1e0ea;
+  --text: #1f2228;
+  --muted: #656a75;
 
-  --p1: #3b7a68;       /* Salbeigrün */
-  --p1-soft: #e6f1ed;
-  --p2: #c46d52;       /* Warmes Terrakotta */
-  --p2-soft: #f9ebe6;
-  --both: #425a70;     /* Schieferblau */
-  --both-soft: #e9eff4;
+  --p1: #3b78b5;       /* Blau */
+  --p1-soft: #e8f1fa;
+  --p2: #cf658c;       /* Rosa */
+  --p2-soft: #faeef2;
+  --both: #6b689b;     /* Sanftes Blau-Rosa (Lavendel) */
+  --both-soft: #efeff7;
 
-  --accent: #26312d;
-  --accent-hover: #171f1c;
+  --accent: #273244;
+  --accent-hover: #1b2330;
   --danger: #b54545;
   --danger-soft: #f9eaea;
 
   --radius: 16px;
   --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(24, 28, 24, 0.04), 0 6px 20px rgba(24, 28, 24, 0.04);
+  --shadow: 0 1px 2px rgba(24, 28, 36, 0.04), 0 6px 20px rgba(24, 28, 36, 0.04);
 }
 
 *,
@@ -870,7 +870,7 @@ textarea:focus {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--p1), #519783);
+  background: linear-gradient(90deg, var(--p1), var(--p2));
   border-radius: 999px;
   transition: width 0.25s ease;
 }
