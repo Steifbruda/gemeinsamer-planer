@@ -1,6 +1,8 @@
 (() => {
   const STORAGE_KEY = "zuzweit_planer_v1";
   const SYNC_STORAGE_KEY = "zuzweit_sync_v1";
+  const REMINDERS_KEY = "zuzweit_reminders_v1";
+  const SENT_REMINDERS_KEY = "zuzweit_sent_reminders_v1";
 
   const todayISO = () => formatDateISO(new Date());
 
@@ -262,7 +264,8 @@
       date: r.date,
       time: r.time || "",
       who: r.who || "both",
-      note: r.note || ""
+      note: r.note || "",
+      repeat: r.repeat || ""
     }));
 
     state.shopping = (shopRes.data || []).map(r => ({
@@ -307,7 +310,8 @@
             date: payload.new.date,
             time: payload.new.time || "",
             who: payload.new.who || "both",
-            note: payload.new.note || ""
+            note: payload.new.note || "",
+            repeat: payload.new.repeat || ""
           };
           const idx = state.events.findIndex(x => x.id === mapped.id);
           if (idx === -1) state.events.push(mapped);
@@ -392,9 +396,19 @@
     }
 
     if (state.events.length) {
-      const res = await supabaseClient.from("planner_events").upsert(
-        state.events.map(e => ({ ...e, room_code: room, time: e.time || "", note: e.note || "", updated_at: now }))
-      );
+      const payload = state.events.map(e => ({
+        ...e,
+        room_code: room,
+        time: e.time || "",
+        note: e.note || "",
+        repeat: e.repeat || "",
+        updated_at: now
+      }));
+      let res = await supabaseClient.from("planner_events").upsert(payload);
+      if (res.error && String(res.error.message || "").includes("repeat")) {
+        const fallback = payload.map(({ repeat, ...rest }) => rest);
+        res = await supabaseClient.from("planner_events").upsert(fallback);
+      }
       if (res.error) throw res.error;
     }
 
@@ -414,15 +428,22 @@
   }
 
   function syncUpsertEvent(ev) {
-    return runSyncOp(() =>
-      supabaseClient.from("planner_events").upsert({
+    return runSyncOp(async () => {
+      const row = {
         ...ev,
         room_code: syncConfig.room,
         time: ev.time || "",
         note: ev.note || "",
+        repeat: ev.repeat || "",
         updated_at: new Date().toISOString()
-      })
-    );
+      };
+      let res = await supabaseClient.from("planner_events").upsert(row);
+      if (res.error && String(res.error.message || "").includes("repeat")) {
+        const { repeat, ...fallback } = row;
+        res = await supabaseClient.from("planner_events").upsert(fallback);
+      }
+      return res;
+    });
   }
 
   function syncDeleteEvent(id) {
@@ -510,6 +531,65 @@
     toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2200);
   }
 
+  function repeatLabel(repeat) {
+    const map = {
+      weekly: "Wöchentlich",
+      biweekly: "Alle 2 Wo.",
+      monthly: "Monatlich",
+      yearly: "Jährlich"
+    };
+    return map[repeat] || "";
+  }
+
+  function eventOccursOn(ev, isoDate) {
+    if (!ev.date || isoDate < ev.date) return false;
+    if (isoDate === ev.date) return true;
+    const rep = ev.repeat || "";
+    if (!rep) return false;
+
+    const start = parseISODate(ev.date);
+    const target = parseISODate(isoDate);
+
+    if (rep === "weekly" || rep === "biweekly") {
+      const diffMs = Date.UTC(target.getFullYear(), target.getMonth(), target.getDate()) -
+                     Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+      const diffDays = Math.round(diffMs / 86400000);
+      if (diffDays <= 0) return false;
+      return rep === "weekly" ? diffDays % 7 === 0 : diffDays % 14 === 0;
+    }
+
+    if (rep === "monthly") {
+      const lastDayOfTargetMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+      const wantedDay = Math.min(start.getDate(), lastDayOfTargetMonth);
+      return target.getDate() === wantedDay;
+    }
+
+    if (rep === "yearly") {
+      if (target.getMonth() !== start.getMonth()) return false;
+      const lastDayOfTargetMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+      const wantedDay = Math.min(start.getDate(), lastDayOfTargetMonth);
+      return target.getDate() === wantedDay;
+    }
+
+    return false;
+  }
+
+  function getUpcomingOccurrences(daysAhead = 90) {
+    const result = [];
+    const base = new Date();
+    for (let i = 0; i <= daysAhead; i++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const iso = formatDateISO(d);
+      state.events.forEach(ev => {
+        if (eventOccursOn(ev, iso)) {
+          result.push({ ...ev, displayDate: iso });
+        }
+      });
+    }
+    return result.sort((a, b) => (a.displayDate + (a.time || "99:99")).localeCompare(b.displayDate + (b.time || "99:99")));
+  }
+
   function whoLabel(who) {
     if (who === "p1") return state.persons.p1.name;
     if (who === "p2") return state.persons.p2.name;
@@ -567,12 +647,8 @@
     document.getElementById("stat-open-items").textContent = openItems.length;
     document.getElementById("stat-total-saved").textContent = eur.format(totalSaved);
 
-    // Upcoming events (today or later)
-    const today = todayISO();
-    const upcoming = state.events
-      .filter(e => e.date >= today)
-      .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")))
-      .slice(0, 4);
+    // Upcoming events (today or later, incl. recurring)
+    const upcoming = getUpcomingOccurrences(90).slice(0, 4);
 
     const evEl = document.getElementById("overview-events");
     if (!upcoming.length) {
@@ -622,7 +698,9 @@
   }
 
   function eventRowHTML(e) {
-    const dateLabel = e.date === todayISO() ? "Heute" : dayShortFmt.format(parseISODate(e.date));
+    const shownDate = e.displayDate || e.date;
+    const dateLabel = shownDate === todayISO() ? "Heute" : dayShortFmt.format(parseISODate(shownDate));
+    const rep = repeatLabel(e.repeat);
     return `
       <div class="event-row" data-edit-event="${e.id}" role="button" tabindex="0">
         <div class="event-bar is-${e.who}"></div>
@@ -630,6 +708,7 @@
           <div class="event-title">${escapeHTML(e.title)}</div>
           <div class="event-meta">
             <span>${dateLabel}${e.time ? ` · ${e.time} Uhr` : ""}</span>
+            ${rep ? `<span class="repeat-tag">↻ ${rep}</span>` : ""}
             ${e.note ? `<span>· ${escapeHTML(e.note)}</span>` : ""}
           </div>
         </div>
@@ -647,11 +726,6 @@
     const startDate = new Date(calYear, calMonth, 1 - startWeekday);
     const today = todayISO();
 
-    const byDate = {};
-    state.events.forEach(ev => {
-      (byDate[ev.date] ||= []).push(ev);
-    });
-
     const cells = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(startDate);
@@ -660,7 +734,7 @@
       const isOutside = d.getMonth() !== calMonth;
       const isToday = iso === today;
       const isSelected = iso === selectedDate;
-      const evs = byDate[iso] || [];
+      const evs = state.events.filter(ev => eventOccursOn(ev, iso));
       const dots = evs.slice(0, 5).map(ev => `<span class="cal-dot is-${ev.who}"></span>`).join("");
 
       cells.push(`
@@ -675,7 +749,10 @@
     // Agenda for selected day
     const selLabel = selectedDate === today ? "Heute" : dayLongFmt.format(parseISODate(selectedDate));
     document.getElementById("agenda-title").textContent = selLabel;
-    const dayEvents = (byDate[selectedDate] || []).sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+    const dayEvents = state.events
+      .filter(ev => eventOccursOn(ev, selectedDate))
+      .map(ev => ({ ...ev, displayDate: selectedDate }))
+      .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
     const agenda = document.getElementById("agenda-list");
     if (!dayEvents.length) {
       agenda.innerHTML = `<div class="empty-state">Keine Termine an diesem Tag.</div>`;
@@ -781,6 +858,7 @@
     document.getElementById("event-title").value = eventObj ? eventObj.title : "";
     document.getElementById("event-date").value = eventObj ? eventObj.date : defaultDate;
     document.getElementById("event-time").value = eventObj ? (eventObj.time || "") : "";
+    document.getElementById("event-repeat").value = eventObj ? (eventObj.repeat || "") : "";
     document.getElementById("event-note").value = eventObj ? (eventObj.note || "") : "";
     const whoVal = eventObj ? eventObj.who : "both";
     const radio = document.querySelector(`input[name="event-who"][value="${whoVal}"]`);
@@ -810,7 +888,95 @@
     const adv = document.getElementById("sync-advanced");
     if (adv) adv.open = !(syncConfig.url && syncConfig.key);
     setSyncStatus(syncStatus);
+    updateRemindersUI();
     document.getElementById("settings-modal").showModal();
+  }
+
+  /* Reminders (local browser / PWA notifications) */
+  function remindersEnabled() {
+    return localStorage.getItem(REMINDERS_KEY) === "1" &&
+           "Notification" in window &&
+           Notification.permission === "granted";
+  }
+
+  function updateRemindersUI() {
+    const badge = document.getElementById("reminders-status");
+    const toggleBtn = document.getElementById("reminders-toggle-btn");
+    const testBtn = document.getElementById("reminders-test-btn");
+    if (!badge || !toggleBtn || !testBtn) return;
+
+    if (!("Notification" in window)) {
+      badge.textContent = "Nicht unterstützt";
+      badge.className = "sync-state-badge";
+      toggleBtn.disabled = true;
+      testBtn.hidden = true;
+      return;
+    }
+
+    const active = remindersEnabled();
+    badge.textContent = active ? "Aktiv" : (Notification.permission === "denied" ? "Blockiert" : "Aus");
+    badge.className = `sync-state-badge ${active ? "is-live" : (Notification.permission === "denied" ? "is-error" : "")}`;
+    toggleBtn.textContent = active ? "Erinnerungen deaktivieren" : "Erinnerungen aktivieren";
+    testBtn.hidden = !active;
+  }
+
+  async function showAppNotification(title, body) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const options = {
+      body,
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-192.png",
+      tag: title
+    };
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg && typeof reg.showNotification === "function") {
+        await reg.showNotification(title, options);
+        return;
+      }
+    } catch {
+      // fallback below
+    }
+    new Notification(title, options);
+  }
+
+  function checkUpcomingReminders() {
+    if (!remindersEnabled()) return;
+    const now = new Date();
+    const today = formatDateISO(now);
+    let sent = {};
+    try {
+      sent = JSON.parse(localStorage.getItem(SENT_REMINDERS_KEY) || "{}") || {};
+    } catch {
+      sent = {};
+    }
+
+    let changed = false;
+    state.events.forEach(ev => {
+      if (!eventOccursOn(ev, today)) return;
+      if (ev.time) {
+        const [hh, mm] = ev.time.split(":").map(Number);
+        const evTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
+        const diffMin = (evTime.getTime() - now.getTime()) / 60000;
+        const key = `${ev.id}_${today}_soon`;
+        if (diffMin >= -5 && diffMin <= 60 && !sent[key]) {
+          showAppNotification(ev.title, `Heute um ${ev.time} Uhr (${whoLabel(ev.who)})`);
+          sent[key] = 1;
+          changed = true;
+        }
+      } else {
+        const key = `${ev.id}_${today}_day`;
+        if (now.getHours() >= 8 && !sent[key]) {
+          showAppNotification(ev.title, `Heute (${whoLabel(ev.who)})`);
+          sent[key] = 1;
+          changed = true;
+        }
+      }
+    });
+
+    if (changed) {
+      localStorage.setItem(SENT_REMINDERS_KEY, JSON.stringify(sent));
+    }
   }
 
   function addShoppingItem(title, qty = "") {
@@ -894,6 +1060,29 @@
     document.getElementById("sync-key").value = syncConfig.key || "";
     document.getElementById("sync-room").value = "";
     showToast("Raum getrennt – weiter lokal gespeichert");
+  });
+  document.getElementById("reminders-toggle-btn").addEventListener("click", async () => {
+    if (!("Notification" in window)) return;
+    if (remindersEnabled()) {
+      localStorage.removeItem(REMINDERS_KEY);
+      updateRemindersUI();
+      showToast("Erinnerungen deaktiviert");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      localStorage.setItem(REMINDERS_KEY, "1");
+      updateRemindersUI();
+      showToast("Erinnerungen aktiviert");
+      checkUpcomingReminders();
+    } else {
+      updateRemindersUI();
+      showToast("Benachrichtigungen wurden im Browser blockiert");
+    }
+  });
+  document.getElementById("reminders-test-btn").addEventListener("click", () => {
+    showAppNotification("ZuZweit", "Test-Erinnerung funktioniert!");
+    showToast("Test-Erinnerung gesendet");
   });
   document.getElementById("overview-add-event").addEventListener("click", () => openEventModal(null, todayISO()));
   document.getElementById("cal-add-btn").addEventListener("click", () => openEventModal(null, selectedDate));
@@ -1030,6 +1219,7 @@
       title: document.getElementById("event-title").value.trim(),
       date: document.getElementById("event-date").value,
       time: document.getElementById("event-time").value,
+      repeat: document.getElementById("event-repeat").value || "",
       who: document.querySelector('input[name="event-who"]:checked').value,
       note: document.getElementById("event-note").value.trim()
     };
@@ -1157,7 +1347,14 @@
 
   render();
   setSyncStatus("local");
-  if (syncConfig.url && syncConfig.key && syncConfig.room) {
-    connectSync(syncConfig, { pushIfEmpty: true, notify: false });
+  updateRemindersUI();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => null);
   }
+  if (syncConfig.url && syncConfig.key && syncConfig.room) {
+    connectSync(syncConfig, { pushIfEmpty: true, notify: false }).then(() => checkUpcomingReminders());
+  } else {
+    checkUpcomingReminders();
+  }
+  setInterval(checkUpcomingReminders, 60000);
 })();

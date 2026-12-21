@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3b7a68" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ZuZweit" />
   <title>ZuZweit – Gemeinsamer Planer</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -256,6 +263,16 @@
           <input type="time" id="event-time" />
         </label>
       </div>
+      <label class="field">
+        <span>Wiederholung</span>
+        <select id="event-repeat">
+          <option value="">Einmalig</option>
+          <option value="weekly">Wöchentlich</option>
+          <option value="biweekly">Alle 2 Wochen</option>
+          <option value="monthly">Monatlich</option>
+          <option value="yearly">Jährlich</option>
+        </select>
+      </label>
       <fieldset class="field">
         <legend>Für wen?</legend>
         <div class="who-picker">
@@ -373,6 +390,18 @@
             </label>
           </div>
         </details>
+      </div>
+
+      <div class="sync-section">
+        <div class="sync-section-head">
+          <strong>Termin-Erinnerungen</strong>
+          <span class="sync-state-badge" id="reminders-status">Aus</span>
+        </div>
+        <p class="muted small">Erinnert dich im Browser bzw. in der installierten App an Termine heute und innerhalb der nächsten 60 Minuten.</p>
+        <div class="backup-actions">
+          <button class="btn btn-subtle" type="button" id="reminders-toggle-btn">Erinnerungen aktivieren</button>
+          <button class="btn btn-subtle" type="button" id="reminders-test-btn" hidden>Test senden</button>
+        </div>
       </div>
 
       <div class="section-divider"></div>

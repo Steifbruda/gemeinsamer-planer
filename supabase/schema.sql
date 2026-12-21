@@ -16,6 +16,7 @@ create table if not exists public.planner_events (
   time text not null default '',
   who text not null default 'both',
   note text not null default '',
+  repeat text not null default '',
   updated_at timestamptz not null default now()
 );
 

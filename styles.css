@@ -419,6 +419,7 @@ input[type="url"],
 input[type="number"],
 input[type="date"],
 input[type="time"],
+select,
 textarea {
   width: 100%;
   border: 1px solid var(--border);
@@ -539,6 +540,14 @@ textarea:focus {
 .who-tag.is-both { background: var(--both-soft); color: var(--both); }
 .who-tag.is-p1 { background: var(--p1-soft); color: var(--p1); }
 .who-tag.is-p2 { background: var(--p2-soft); color: var(--p2); }
+
+.repeat-tag {
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: var(--surface-subtle);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
 
 .empty-state {
   color: var(--muted);
