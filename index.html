@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=4" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -214,11 +214,17 @@
             <input type="text" id="shopping-title" placeholder="Was wird gebraucht? (z. B. Äpfel, Kaffee…)" required autocomplete="off" />
             <input type="text" id="shopping-qty" class="input-qty" placeholder="Menge" autocomplete="off" />
             <select id="shopping-category" aria-label="Kategorie">
-              <option value="">Ohne Kategorie</option>
+              <option value="">Automatisch erkennen</option>
               <option value="Obst & Gemüse">Obst & Gemüse</option>
+              <option value="Bäckerei">Bäckerei</option>
+              <option value="Fleisch & Fisch">Fleisch & Fisch</option>
               <option value="Kühlregal">Kühlregal</option>
+              <option value="Tiefkühl">Tiefkühl</option>
               <option value="Vorrat">Vorrat</option>
-              <option value="Drogerie">Drogerie</option>
+              <option value="Gewürze & Soßen">Gewürze & Soßen</option>
+              <option value="Getränke">Getränke</option>
+              <option value="Süßes & Snacks">Süßes & Snacks</option>
+              <option value="Drogerie & Haushalt">Drogerie & Haushalt</option>
               <option value="Sonstiges">Sonstiges</option>
             </select>
             <button class="btn btn-primary" type="submit">Hinzufügen</button>
@@ -498,7 +504,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="config.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

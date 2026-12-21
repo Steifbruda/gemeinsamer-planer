@@ -1007,11 +1007,7 @@
       const cat = item.category || "Ohne Kategorie";
       (groups[cat] ||= []).push(item);
     });
-    const order = ["Obst & Gemüse", "Kühlregal", "Vorrat", "Drogerie", "Sonstiges", "Ohne Kategorie"];
-    const sortedCats = Object.keys(groups).sort((a, b) => {
-      const ia = order.indexOf(a); const ib = order.indexOf(b);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
+    const sortedCats = orderCategories(Object.keys(groups));
 
     listWrap.innerHTML = sortedCats.map(cat => `
       <div>
@@ -1267,14 +1263,145 @@
     }
   }
 
+  const CATEGORY_ORDER = [
+    "Obst & Gemüse",
+    "Bäckerei",
+    "Fleisch & Fisch",
+    "Kühlregal",
+    "Tiefkühl",
+    "Vorrat",
+    "Gewürze & Soßen",
+    "Getränke",
+    "Süßes & Snacks",
+    "Drogerie & Haushalt",
+    "Sonstiges",
+    "Ohne Kategorie"
+  ];
+
+  const CATEGORY_KEYWORDS = [
+    {
+      cat: "Fleisch & Fisch",
+      words: [
+        "hähnchen", "hänchen", "haehnchen", "hühnchen", "huehnchen", "huhn", "chicken",
+        "pute", "putenbrust", "rind", "rindfleisch", "schwein", "schweinefleisch", "hack", "hackfleisch",
+        "steak", "schnitzel", "wurst", "würstchen", "wuerstchen", "bratwurst", "salami", "schinken",
+        "speck", "bacon", "gulasch", "filet", "kotelett", "leberkäse", "fleischwurst", "fleisch",
+        "lachs", "fisch", "thunfisch", "garnelen", "shrimps", "forelle", "kabeljau", "fischstäbchen", "matjes", "döner", "gyros"
+      ]
+    },
+    {
+      cat: "Obst & Gemüse",
+      words: [
+        "apfel", "äpfel", "aepfel", "banane", "birne", "orange", "mandarine", "zitrone", "limette",
+        "traube", "erdbeer", "himbeer", "blaubeer", "heidelbeer", "brombeer", "kirsche", "mango",
+        "ananas", "kiwi", "melone", "wassermelone", "pfirsich", "nektarine", "pflaume", "avocado", "obst",
+        "tomate", "gurke", "paprika", "zwiebel", "knoblauch", "karotte", "möhre", "moehre", "kartoffel",
+        "süßkartoffel", "salat", "eisbergsalat", "rucola", "spinat", "brokkoli", "blumenkohl", "zucchini",
+        "aubergine", "pilz", "champignon", "lauch", "porree", "sellerie", "radieschen", "mais", "bohne",
+        "erbse", "kohl", "rotkohl", "weißkohl", "ingwer", "petersilie", "basilikum", "schnittlauch", "gemüse", "kraeuter", "kräuter"
+      ]
+    },
+    {
+      cat: "Bäckerei",
+      words: [
+        "brot", "brötchen", "broetchen", "semmel", "baguette", "toast", "croissant", "brezel", "laugen",
+        "ciabatta", "vollkornbrot", "pumpernickel", "wrap", "fladenbrot", "kuchen", "muffin", "donut", "berliner", "teilchen", "gebäck"
+      ]
+    },
+    {
+      cat: "Tiefkühl",
+      words: [
+        "tiefkühl", "tk ", "tk-", "eis", "speiseeis", "pommes", "pizza", "kroketten", "spinat tk", "rahmspinat", "gemüsemix", "tk-obst", "lasagne tk", "fischstäbchen"
+      ]
+    },
+    {
+      cat: "Kühlregal",
+      words: [
+        "milch", "hafermilch", "mandelmilch", "sojamilch", "butter", "margarine", "käse", "kaese",
+        "gouda", "mozzarella", "parmesan", "feta", "camembert", "frischkäse", "schmelzkäse", "joghurt",
+        "skyr", "quark", "sahne", "schmand", "crème fraîche", "creme fraiche", "ei", "eier", "tofu",
+        "hummus", "aufstrich", "hefe", "blätterteig", "pizzateig", "gnocchi", "spätzle", "tortellini", "schlagsahne"
+      ]
+    },
+    {
+      cat: "Getränke",
+      words: [
+        "wasser", "sprudel", "cola", "fanta", "sprite", "limo", "limonade", "eistee", "saft", "apfelsaft",
+        "orangensaft", "schorle", "bier", "wein", "rotwein", "weißwein", "sekt", "prosecco", "energy",
+        "red bull", "tee", "kaffee", "kaffeebohnen", "espresso", "kakao", "sirup", "getränk"
+      ]
+    },
+    {
+      cat: "Süßes & Snacks",
+      words: [
+        "schokolade", "schoko", "nutella", "gummibärchen", "haribo", "bonbon", "keks", "kekse", "cookies",
+        "chips", "flips", "popcorn", "salzstangen", "nüsse", "nuesse", "mandeln", "cashew", "erdnüsse",
+        "studentenfutter", "riegel", "müsliriegel", "süßigkeit", "snack", "cracker", "nachos"
+      ]
+    },
+    {
+      cat: "Gewürze & Soßen",
+      words: [
+        "salz", "pfeffer", "paprikapulver", "curry", "zimt", "oregano", "gewürz", "ketchup", "mayo",
+        "mayonnaise", "senf", "sojasoße", "sojasauce", "pesto", "essig", "öl", "olivenöl", "rapsöl",
+        "sonnenblumenöl", "brühe", "gemüsebrühe", "dressing", "bbq", "tabasco", "sriracha", "soße", "sauce", "balsamico", "tomatenmark"
+      ]
+    },
+    {
+      cat: "Vorrat",
+      words: [
+        "nudel", "nudeln", "pasta", "spaghetti", "penne", "fusilli", "reis", "basmati", "couscous",
+        "bulgur", "quinoa", "linse", "linsen", "kichererbse", "mehl", "zucker", "backpulver", "vanillezucker",
+        "haferflocken", "müsli", "cornflakes", "marmelade", "honig", "dosentomaten", "passata",
+        "kokosmilch", "dose", "suppe", "paniermehl", "speisestärke", "stärke"
+      ]
+    },
+    {
+      cat: "Drogerie & Haushalt",
+      words: [
+        "klopapier", "toilettenpapier", "küchenrolle", "taschentuch", "taschentücher", "shampoo",
+        "duschgel", "seife", "handseife", "zahnpasta", "zahnbürste", "deo", "creme", "lotion",
+        "wattepad", "wattestäbchen", "tampon", "binde", "rasierer", "spüli", "spülmittel",
+        "geschirrspültabs", "tabs", "waschmittel", "weichspüler", "reiniger", "putzmittel", "schwamm",
+        "müllbeutel", "alufolie", "frischhaltefolie", "backpapier", "kerze", "spülbürste", "glasreiniger"
+      ]
+    }
+  ];
+
+  function detectCategory(title) {
+    const clean = String(title || "").toLowerCase().trim();
+    if (!clean) return "";
+    const tokens = clean.split(/[\s,\-\/()]+/).filter(Boolean);
+    for (const group of CATEGORY_KEYWORDS) {
+      for (const word of group.words) {
+        const w = word.trim();
+        if (w.length <= 3) {
+          if (tokens.includes(w)) return group.cat;
+        } else if (clean.includes(w)) {
+          return group.cat;
+        }
+      }
+    }
+    return "";
+  }
+
+  function orderCategories(cats) {
+    return cats.sort((a, b) => {
+      const ia = CATEGORY_ORDER.indexOf(a);
+      const ib = CATEGORY_ORDER.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }
+
   function addShoppingItem(title, qty = "", category = "") {
     const clean = title.trim();
     if (!clean) return;
+    const resolvedCategory = category || detectCategory(clean);
     const item = {
       id: uid(),
       title: clean,
       qty: qty.trim(),
-      category: category || "",
+      category: resolvedCategory,
       done: false,
       by: state.activePerson
     };
@@ -1282,7 +1409,7 @@
     saveState();
     render();
     syncUpsertShopping(item);
-    showToast(`„${clean}“ hinzugefügt`);
+    showToast(resolvedCategory ? `„${clean}“ (${resolvedCategory})` : `„${clean}“ hinzugefügt`);
   }
 
   function depositToGoal(goalId, amount) {
@@ -1639,7 +1766,7 @@
         showToast("Erst ein Gericht eintragen");
         return;
       }
-      addShoppingItem(meal, "", "Vorrat");
+      addShoppingItem(meal, "", "");
       return;
     }
 

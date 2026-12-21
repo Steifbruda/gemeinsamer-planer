@@ -1,10 +1,10 @@
-const CACHE_NAME = "zuzweit-shell-v10";
+const CACHE_NAME = "zuzweit-shell-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=10",
-  "./config.js?v=10",
-  "./app.js?v=10",
+  "./styles.css?v=11",
+  "./config.js?v=11",
+  "./app.js?v=11",
   "./manifest.webmanifest?v=4",
   "./icons/icon.svg?v=4",
   "./icons/icon-192.png?v=4",
