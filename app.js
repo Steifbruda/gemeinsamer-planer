@@ -1583,8 +1583,11 @@
   document.getElementById("overview-shopping-form").addEventListener("submit", e => {
     e.preventDefault();
     const input = document.getElementById("overview-shopping-input");
-    addShoppingItem(input.value);
+    const val = input.value;
+    if (!val.trim()) return;
     input.value = "";
+    e.target.reset();
+    addShoppingItem(val);
   });
 
   document.getElementById("shopping-form").addEventListener("submit", e => {
@@ -1592,10 +1595,15 @@
     const titleEl = document.getElementById("shopping-title");
     const qtyEl = document.getElementById("shopping-qty");
     const catEl = document.getElementById("shopping-category");
-    addShoppingItem(titleEl.value, qtyEl.value, catEl ? catEl.value : "");
+    const title = titleEl.value;
+    const qty = qtyEl.value;
+    const cat = catEl ? catEl.value : "";
+    if (!title.trim()) return;
     titleEl.value = "";
     qtyEl.value = "";
-    titleEl.focus();
+    if (catEl) catEl.value = "";
+    e.target.reset();
+    addShoppingItem(title, qty, cat);
   });
 
   document.getElementById("shopping-group-btn").addEventListener("click", () => {
