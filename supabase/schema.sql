@@ -70,6 +70,13 @@ alter table public.planner_events enable row level security;
 alter table public.planner_shopping enable row level security;
 alter table public.planner_goals enable row level security;
 
+-- Berechtigungen für die Supabase-API-Rollen (anon / authenticated) explizit setzen
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.planner_rooms to anon, authenticated;
+grant select, insert, update, delete on table public.planner_events to anon, authenticated;
+grant select, insert, update, delete on table public.planner_shopping to anon, authenticated;
+grant select, insert, update, delete on table public.planner_goals to anon, authenticated;
+
 -- Einfache Starter-Policies für den schnellen privaten Einstieg mit langem Raum-Code.
 -- Tipp: Wählt einen langen, schwer erratbaren Raum-Code (z. B. 20+ Zeichen)
 -- oder ergänzt später Supabase Auth für echte Benutzerkonten.
