@@ -23,6 +23,29 @@
   --shadow: 0 1px 2px rgba(24, 28, 36, 0.04), 0 6px 20px rgba(24, 28, 36, 0.04);
 }
 
+:root[data-theme="dark"] {
+  --bg: #11141c;
+  --surface: #191e2a;
+  --surface-subtle: #232a3a;
+  --border: #2c3447;
+  --text: #eef0f6;
+  --muted: #98a0b3;
+
+  --p1: #68a4e0;       /* Helles Blau für Darkmode */
+  --p1-soft: #1d2f45;
+  --p2: #e382a6;       /* Sanftes Rosa für Darkmode */
+  --p2-soft: #3a222f;
+  --both: #9c99d4;     /* Lavendel */
+  --both-soft: #282842;
+
+  --accent: #3b78b5;
+  --accent-hover: #4e89c5;
+  --danger: #e26d6d;
+  --danger-soft: #3b2024;
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
 *,
 *::before,
 *::after {
@@ -256,6 +279,50 @@ button {
 
 .avatar-p1 { background: var(--p1); }
 .avatar-p2 { background: var(--p2); }
+
+:root[data-theme="dark"] .topbar {
+  background: rgba(17, 20, 28, 0.88);
+}
+
+:root[data-theme="dark"] .bottom-nav {
+  background: rgba(25, 30, 42, 0.94);
+}
+
+:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="number"],
+:root[data-theme="dark"] input[type="date"],
+:root[data-theme="dark"] input[type="time"],
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .who-option {
+  background: #141924;
+  color: var(--text);
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] textarea:focus,
+:root[data-theme="dark"] select:focus {
+  background: #1c2231;
+}
+
+:root[data-theme="dark"] .event-row:hover,
+:root[data-theme="dark"] .cal-day:hover {
+  background: #222938;
+}
+
+:root[data-theme="dark"] .btn-subtle:hover {
+  background: #2d3549;
+}
+
+:root[data-theme="dark"] .shop-check {
+  background: #141924;
+  border-color: #49536b;
+}
+
+:root[data-theme="dark"] .brand-mark .dot {
+  border-color: var(--bg);
+}
 
 /* Main Content */
 .main-content {

@@ -3,6 +3,7 @@
   const SYNC_STORAGE_KEY = "zuzweit_sync_v1";
   const REMINDERS_KEY = "zuzweit_reminders_v1";
   const SENT_REMINDERS_KEY = "zuzweit_sent_reminders_v1";
+  const THEME_KEY = "zuzweit_theme_v1";
 
   const todayISO = () => formatDateISO(new Date());
 
@@ -1025,6 +1026,32 @@
 
   document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => document.getElementById(btn.dataset.close).close());
+  });
+
+  function getInitialTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    const moon = document.getElementById("icon-moon");
+    const sun = document.getElementById("icon-sun");
+    if (moon) moon.hidden = isDark;
+    if (sun) sun.hidden = !isDark;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", isDark ? "#191e2a" : "#3b78b5");
+  }
+
+  applyTheme(getInitialTheme());
+
+  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
   });
 
   document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
