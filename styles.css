@@ -1294,7 +1294,14 @@ textarea:focus {
   }
 
   .shopping-form,
-  .shopping-form-extended {
+  .shopping-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shopping-form-extended {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -1446,6 +1453,13 @@ textarea:focus {
 
 .week-event-pill.is-p1 { border-left-color: var(--p1); }
 .week-event-pill.is-p2 { border-left-color: var(--p2); }
+
+.shopping-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
 .shopping-form-extended {
   display: grid;

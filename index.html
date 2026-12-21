@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=4" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div class="app-shell">
@@ -36,7 +36,6 @@
           <span class="nav-badge" id="shopping-badge" hidden>0</span>
         </button>
         <button class="nav-tab" data-view="savings" type="button">Sparen</button>
-        <button class="nav-tab" data-view="we" type="button">Wir</button>
       </nav>
 
       <div class="topbar-actions">
@@ -132,7 +131,7 @@
               <span class="stat-label">Heute auf dem Speiseplan</span>
               <strong id="overview-meal-text">Noch nichts geplant</strong>
             </div>
-            <button class="btn btn-subtle" data-goto="we" type="button">Wochenplan →</button>
+            <button class="btn btn-subtle" id="overview-open-meals" type="button">Essensplan →</button>
           </article>
 
           <!-- Savings Preview Card -->
@@ -198,15 +197,19 @@
       <section class="view" id="view-shopping" aria-label="Einkaufsliste">
         <div class="view-header">
           <div>
-            <h2>Einkaufsliste</h2>
-            <p class="muted">Schlank, schnell abgehakt, ohne Kategorien-Overkill.</p>
+            <h2>Einkauf</h2>
+            <p class="muted" id="shopping-subtitle">Schlank, schnell abgehakt und sortiert.</p>
           </div>
           <div class="shopping-header-actions">
+            <div class="segmented" role="tablist" aria-label="Einkauf Untermenü">
+              <button class="seg-btn is-active" data-shop-tab="list" type="button">Liste</button>
+              <button class="seg-btn" data-shop-tab="meals" type="button">Essensplan</button>
+            </div>
             <button class="btn btn-subtle" id="clear-checked-btn" type="button">Erledigte entfernen</button>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="shopping-panel-list">
           <form class="shopping-form-extended" id="shopping-form">
             <input type="text" id="shopping-title" placeholder="Was wird gebraucht? (z. B. Äpfel, Kaffee…)" required autocomplete="off" />
             <input type="text" id="shopping-qty" class="input-qty" placeholder="Menge" autocomplete="off" />
@@ -241,6 +244,14 @@
 
           <div id="shopping-list" class="shopping-list-wrap"></div>
         </div>
+
+        <div class="card" id="shopping-panel-meals" hidden>
+          <div class="card-head">
+            <h3>Essensplan (Mo–So)</h3>
+            <span class="muted small">Mit 1 Klick auf die Einkaufsliste</span>
+          </div>
+          <div id="meal-plan-list" class="meal-plan-list"></div>
+        </div>
       </section>
 
       <!-- SAVINGS -->
@@ -273,45 +284,6 @@
 
         <div id="savings-grid" class="savings-grid"></div>
       </section>
-      <!-- WE (Essensplan & Gemeinsame Ideen) -->
-      <section class="view" id="view-we" aria-label="Wir – Essensplan & Ideen">
-        <div class="view-header">
-          <div>
-            <h2>Wir zwei</h2>
-            <p class="muted">Wochenplan fürs Essen & gemeinsame Ideen auf einen Blick.</p>
-          </div>
-        </div>
-
-        <div class="we-grid">
-          <article class="card">
-            <div class="card-head">
-              <h3>Essensplan (Mo–So)</h3>
-              <span class="muted small">Mit 1 Klick auf die Einkaufsliste</span>
-            </div>
-            <div id="meal-plan-list" class="meal-plan-list"></div>
-          </article>
-
-          <article class="card">
-            <div class="card-head">
-              <h3>Ideen & Notizen</h3>
-            </div>
-            <form class="note-form" id="note-form">
-              <input type="text" id="note-title" placeholder="Neue Idee (z. B. Thai-Restaurant, Geschenk…)" required autocomplete="off" />
-              <div class="note-form-row">
-                <select id="note-tag" aria-label="Bereich">
-                  <option value="Date">Date</option>
-                  <option value="Essen">Essen</option>
-                  <option value="Geschenk">Geschenk</option>
-                  <option value="Zuhause">Zuhause</option>
-                  <option value="Reise">Reise</option>
-                </select>
-                <button class="btn btn-primary" type="submit">Merken</button>
-              </div>
-            </form>
-            <div id="notes-list" class="stack-list mt-sm"></div>
-          </article>
-        </div>
-      </section>
     </main>
 
     <!-- Mobile Bottom Nav -->
@@ -327,9 +299,6 @@
       </button>
       <button class="bottom-tab" data-view="savings" type="button">
         <span>Sparen</span>
-      </button>
-      <button class="bottom-tab" data-view="we" type="button">
-        <span>Wir</span>
       </button>
     </nav>
   </div>

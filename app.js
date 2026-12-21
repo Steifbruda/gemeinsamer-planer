@@ -85,6 +85,7 @@
   let syncChannel = null;
   let syncStatus = "local"; // local | syncing | live | error
   let currentView = "overview";
+  let shoppingSubTab = "list"; // list | meals
   let shoppingFilter = "all";
   let shoppingGrouped = false;
   let calMode = "month"; // month | week
@@ -949,6 +950,22 @@
   }
 
   function renderShopping() {
+    const listPanel = document.getElementById("shopping-panel-list");
+    const mealsPanel = document.getElementById("shopping-panel-meals");
+    const clearBtn = document.getElementById("clear-checked-btn");
+    const subTitle = document.getElementById("shopping-subtitle");
+    document.querySelectorAll("[data-shop-tab]").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.shopTab === shoppingSubTab);
+    });
+    if (listPanel) listPanel.hidden = shoppingSubTab !== "list";
+    if (mealsPanel) mealsPanel.hidden = shoppingSubTab !== "meals";
+    if (clearBtn) clearBtn.hidden = shoppingSubTab !== "list";
+    if (subTitle) {
+      subTitle.textContent = shoppingSubTab === "meals"
+        ? "Wochenplan fürs Essen — direkt auf die Liste übertragbar."
+        : "Schlank, schnell abgehakt und sortiert.";
+    }
+
     const listWrap = document.getElementById("shopping-list");
     const openCount = state.shopping.filter(i => !i.done).length;
     const doneCount = state.shopping.length - openCount;
@@ -1472,24 +1489,42 @@
     }
   });
 
-  document.getElementById("note-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const titleEl = document.getElementById("note-title");
-    const tagEl = document.getElementById("note-tag");
-    const title = titleEl.value.trim();
-    if (!title) return;
-    state.notes.unshift({
-      id: uid(),
-      title,
-      tag: tagEl.value || "Idee",
-      done: false
+  document.querySelectorAll("[data-shop-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      shoppingSubTab = btn.dataset.shopTab;
+      renderShopping();
     });
-    titleEl.value = "";
-    saveState();
-    renderWe();
-    syncRoomNames();
-    showToast("Idee gemerkt");
   });
+
+  const openMealsBtn = document.getElementById("overview-open-meals");
+  if (openMealsBtn) {
+    openMealsBtn.addEventListener("click", () => {
+      shoppingSubTab = "meals";
+      setView("shopping");
+    });
+  }
+
+  const noteForm = document.getElementById("note-form");
+  if (noteForm) {
+    noteForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const titleEl = document.getElementById("note-title");
+      const tagEl = document.getElementById("note-tag");
+      const title = titleEl.value.trim();
+      if (!title) return;
+      state.notes.unshift({
+        id: uid(),
+        title,
+        tag: tagEl.value || "Idee",
+        done: false
+      });
+      titleEl.value = "";
+      saveState();
+      renderWe();
+      syncRoomNames();
+      showToast("Idee gemerkt");
+    });
+  }
 
   document.addEventListener("change", e => {
     const mealInput = e.target.closest("[data-meal-day]");
