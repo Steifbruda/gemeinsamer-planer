@@ -20,6 +20,17 @@
     return formatDateISO(d);
   }
 
+  const DEFAULT_FAVS = ["Milch", "Brot", "Eier", "Käse", "Kaffee", "Obst"];
+  const WEEK_DAYS = [
+    { key: "mo", label: "Mo", jsDay: 1 },
+    { key: "di", label: "Di", jsDay: 2 },
+    { key: "mi", label: "Mi", jsDay: 3 },
+    { key: "do", label: "Do", jsDay: 4 },
+    { key: "fr", label: "Fr", jsDay: 5 },
+    { key: "sa", label: "Sa", jsDay: 6 },
+    { key: "so", label: "So", jsDay: 0 }
+  ];
+
   function createSeedState() {
     return {
       activePerson: "p1",
@@ -29,8 +40,21 @@
       },
       events: [],
       shopping: [],
-      goals: []
+      goals: [],
+      meals: {},
+      notes: [],
+      favItems: [...DEFAULT_FAVS]
     };
+  }
+
+  function normalizeState(s) {
+    if (!s.meals || typeof s.meals !== "object") s.meals = {};
+    if (!Array.isArray(s.notes)) s.notes = [];
+    if (!Array.isArray(s.favItems)) s.favItems = [...DEFAULT_FAVS];
+    if (!Array.isArray(s.events)) s.events = [];
+    if (!Array.isArray(s.shopping)) s.shopping = [];
+    if (!Array.isArray(s.goals)) s.goals = [];
+    return s;
   }
 
   function uid() {
@@ -45,7 +69,7 @@
       if (!parsed || !parsed.persons || !Array.isArray(parsed.events)) {
         return createSeedState();
       }
-      return parsed;
+      return normalizeState(parsed);
     } catch {
       return createSeedState();
     }
@@ -62,6 +86,8 @@
   let syncStatus = "local"; // local | syncing | live | error
   let currentView = "overview";
   let shoppingFilter = "all";
+  let shoppingGrouped = false;
+  let calMode = "month"; // month | week
   let calYear = new Date().getFullYear();
   let calMonth = new Date().getMonth();
   let selectedDate = todayISO();
@@ -257,6 +283,9 @@
     if (roomRes.data) {
       state.persons.p1.name = roomRes.data.p1_name || state.persons.p1.name;
       state.persons.p2.name = roomRes.data.p2_name || state.persons.p2.name;
+      if (roomRes.data.meals && typeof roomRes.data.meals === "object") state.meals = roomRes.data.meals;
+      if (Array.isArray(roomRes.data.notes)) state.notes = roomRes.data.notes;
+      if (Array.isArray(roomRes.data.fav_items)) state.favItems = roomRes.data.fav_items;
     }
 
     state.events = (evRes.data || []).map(r => ({
@@ -266,13 +295,16 @@
       time: r.time || "",
       who: r.who || "both",
       note: r.note || "",
-      repeat: r.repeat || ""
+      repeat: r.repeat || "",
+      repeatUntil: r.repeat_until || "",
+      countdown: Boolean(r.countdown)
     }));
 
     state.shopping = (shopRes.data || []).map(r => ({
       id: r.id,
       title: r.title,
       qty: r.qty || "",
+      category: r.category || "",
       done: Boolean(r.done),
       by: r.by || "p1"
     }));
@@ -282,7 +314,8 @@
       title: r.title,
       target: Number(r.target || 0),
       saved: Number(r.saved || 0),
-      deadline: r.deadline || ""
+      deadline: r.deadline || "",
+      history: Array.isArray(r.history) ? r.history : []
     }));
 
     saveState();
@@ -297,6 +330,9 @@
         if (payload.new) {
           state.persons.p1.name = payload.new.p1_name || state.persons.p1.name;
           state.persons.p2.name = payload.new.p2_name || state.persons.p2.name;
+          if (payload.new.meals && typeof payload.new.meals === "object") state.meals = payload.new.meals;
+          if (Array.isArray(payload.new.notes)) state.notes = payload.new.notes;
+          if (Array.isArray(payload.new.fav_items)) state.favItems = payload.new.fav_items;
           saveState();
           render();
         }
@@ -312,7 +348,9 @@
             time: payload.new.time || "",
             who: payload.new.who || "both",
             note: payload.new.note || "",
-            repeat: payload.new.repeat || ""
+            repeat: payload.new.repeat || "",
+            repeatUntil: payload.new.repeat_until || "",
+            countdown: Boolean(payload.new.countdown)
           };
           const idx = state.events.findIndex(x => x.id === mapped.id);
           if (idx === -1) state.events.push(mapped);
@@ -329,6 +367,7 @@
             id: payload.new.id,
             title: payload.new.title,
             qty: payload.new.qty || "",
+            category: payload.new.category || "",
             done: Boolean(payload.new.done),
             by: payload.new.by || "p1"
           };
@@ -348,7 +387,8 @@
             title: payload.new.title,
             target: Number(payload.new.target || 0),
             saved: Number(payload.new.saved || 0),
-            deadline: payload.new.deadline || ""
+            deadline: payload.new.deadline || "",
+            history: Array.isArray(payload.new.history) ? payload.new.history : []
           };
           const idx = state.goals.findIndex(x => x.id === mapped.id);
           if (idx === -1) state.goals.push(mapped);
@@ -430,18 +470,27 @@
 
   function syncUpsertEvent(ev) {
     return runSyncOp(async () => {
-      const row = {
-        ...ev,
+      const fullRow = {
+        id: ev.id,
         room_code: syncConfig.room,
+        title: ev.title,
+        date: ev.date,
         time: ev.time || "",
+        who: ev.who || "both",
         note: ev.note || "",
         repeat: ev.repeat || "",
+        repeat_until: ev.repeatUntil || "",
+        countdown: Boolean(ev.countdown),
         updated_at: new Date().toISOString()
       };
-      let res = await supabaseClient.from("planner_events").upsert(row);
-      if (res.error && String(res.error.message || "").includes("repeat")) {
-        const { repeat, ...fallback } = row;
-        res = await supabaseClient.from("planner_events").upsert(fallback);
+      let res = await supabaseClient.from("planner_events").upsert(fullRow);
+      if (res.error && /column|repeat_until|countdown|repeat/i.test(String(res.error.message || ""))) {
+        const { repeat_until, countdown, ...midRow } = fullRow;
+        res = await supabaseClient.from("planner_events").upsert(midRow);
+        if (res.error && /repeat/i.test(String(res.error.message || ""))) {
+          const { repeat, ...baseRow } = midRow;
+          res = await supabaseClient.from("planner_events").upsert(baseRow);
+        }
       }
       return res;
     });
@@ -454,15 +503,24 @@
   }
 
   function syncUpsertShopping(item) {
-    return runSyncOp(() =>
-      supabaseClient.from("planner_shopping").upsert({
-        ...item,
+    return runSyncOp(async () => {
+      const row = {
+        id: item.id,
         room_code: syncConfig.room,
+        title: item.title,
         qty: item.qty || "",
+        category: item.category || "",
         done: Boolean(item.done),
+        by: item.by || "p1",
         updated_at: new Date().toISOString()
-      })
-    );
+      };
+      let res = await supabaseClient.from("planner_shopping").upsert(row);
+      if (res.error && /category/i.test(String(res.error.message || ""))) {
+        const { category, ...fallback } = row;
+        res = await supabaseClient.from("planner_shopping").upsert(fallback);
+      }
+      return res;
+    });
   }
 
   function syncDeleteShopping(id) {
@@ -472,16 +530,24 @@
   }
 
   function syncUpsertGoal(goal) {
-    return runSyncOp(() =>
-      supabaseClient.from("planner_goals").upsert({
-        ...goal,
+    return runSyncOp(async () => {
+      const row = {
+        id: goal.id,
         room_code: syncConfig.room,
+        title: goal.title,
         target: Number(goal.target),
         saved: Number(goal.saved),
         deadline: goal.deadline || "",
+        history: Array.isArray(goal.history) ? goal.history.slice(0, 20) : [],
         updated_at: new Date().toISOString()
-      })
-    );
+      };
+      let res = await supabaseClient.from("planner_goals").upsert(row);
+      if (res.error && /history/i.test(String(res.error.message || ""))) {
+        const { history, ...fallback } = row;
+        res = await supabaseClient.from("planner_goals").upsert(fallback);
+      }
+      return res;
+    });
   }
 
   function syncDeleteGoal(id) {
@@ -491,14 +557,23 @@
   }
 
   function syncRoomNames() {
-    return runSyncOp(() =>
-      supabaseClient.from("planner_rooms").upsert({
+    return runSyncOp(async () => {
+      const row = {
         code: syncConfig.room,
         p1_name: state.persons.p1.name,
         p2_name: state.persons.p2.name,
+        meals: state.meals || {},
+        notes: state.notes || [],
+        fav_items: state.favItems || [],
         updated_at: new Date().toISOString()
-      })
-    );
+      };
+      let res = await supabaseClient.from("planner_rooms").upsert(row);
+      if (res.error && /meals|notes|fav_items/i.test(String(res.error.message || ""))) {
+        const { meals, notes, fav_items, ...fallback } = row;
+        res = await supabaseClient.from("planner_rooms").upsert(fallback);
+      }
+      return res;
+    });
   }
 
   const eur = new Intl.NumberFormat("de-DE", {
@@ -544,6 +619,7 @@
 
   function eventOccursOn(ev, isoDate) {
     if (!ev.date || isoDate < ev.date) return false;
+    if (ev.repeatUntil && isoDate > ev.repeatUntil) return false;
     if (isoDate === ev.date) return true;
     const rep = ev.repeat || "";
     if (!rep) return false;
@@ -634,6 +710,15 @@
     renderCalendar();
     renderShopping();
     renderSavings();
+    renderWe();
+  }
+
+  function daysUntil(isoDate) {
+    const now = new Date();
+    const a = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const t = parseISODate(isoDate);
+    const b = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((b - a) / 86400000);
   }
 
   function renderOverview() {
@@ -647,6 +732,39 @@
     const totalSaved = state.goals.reduce((s, g) => s + Number(g.saved || 0), 0);
     document.getElementById("stat-open-items").textContent = openItems.length;
     document.getElementById("stat-total-saved").textContent = eur.format(totalSaved);
+
+    // Countdowns strip
+    const countdownStrip = document.getElementById("overview-countdowns");
+    if (countdownStrip) {
+      const cdEvents = getUpcomingOccurrences(366)
+        .filter(e => e.countdown)
+        .slice(0, 4);
+      if (!cdEvents.length) {
+        countdownStrip.hidden = true;
+        countdownStrip.innerHTML = "";
+      } else {
+        countdownStrip.hidden = false;
+        countdownStrip.innerHTML = cdEvents.map(e => {
+          const d = daysUntil(e.displayDate);
+          const label = d === 0 ? "Heute!" : d === 1 ? "Morgen" : `Noch ${d} Tage`;
+          return `
+            <div class="countdown-card" data-edit-event="${e.id}">
+              <div class="countdown-days">${label}</div>
+              <div class="countdown-title">${escapeHTML(e.title)}</div>
+              <div class="muted small">${dayShortFmt.format(parseISODate(e.displayDate))}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Today's meal banner
+    const mealEl = document.getElementById("overview-meal-text");
+    if (mealEl) {
+      const dayEntry = WEEK_DAYS.find(wd => wd.jsDay === now.getDay());
+      const mealText = dayEntry && state.meals[dayEntry.key] ? state.meals[dayEntry.key].trim() : "";
+      mealEl.textContent = mealText || "Noch nichts geplant";
+    }
 
     // Upcoming events (today or later, incl. recurring)
     const upcoming = getUpcomingOccurrences(90).slice(0, 4);
@@ -719,13 +837,62 @@
   }
 
   function renderCalendar() {
+    const monthLayout = document.getElementById("cal-month-layout");
+    const weekLayout = document.getElementById("cal-week-layout");
+    document.querySelectorAll("[data-cal-mode]").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.calMode === calMode);
+    });
+    if (monthLayout) monthLayout.hidden = calMode !== "month";
+    if (weekLayout) weekLayout.hidden = calMode !== "week";
+
+    const today = todayISO();
+
+    if (calMode === "week" && weekLayout) {
+      const anchor = parseISODate(selectedDate);
+      const offset = (anchor.getDay() + 6) % 7;
+      const monday = new Date(anchor);
+      monday.setDate(anchor.getDate() - offset);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      document.getElementById("cal-month-label").textContent =
+        `${dayShortFmt.format(monday)} – ${dayShortFmt.format(sunday)}`;
+
+      const cols = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = formatDateISO(d);
+        const dayEvents = state.events
+          .filter(ev => eventOccursOn(ev, iso))
+          .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+        const body = dayEvents.length
+          ? dayEvents.map(ev => `
+              <div class="week-event-pill is-${ev.who}" data-edit-event="${ev.id}">
+                <strong>${ev.time ? ev.time + " · " : ""}${escapeHTML(ev.title)}</strong>
+              </div>
+            `).join("")
+          : `<div class="muted small" style="opacity:0.65">—</div>`;
+
+        cols.push(`
+          <div class="week-col ${iso === today ? "is-today" : ""}">
+            <div class="week-col-head">
+              <span>${WEEK_DAYS[i].label} ${d.getDate()}.${d.getMonth() + 1}.</span>
+              <button class="text-btn" type="button" data-add-on-date="${iso}" title="Termin hinzufügen">+</button>
+            </div>
+            <div class="week-col-body">${body}</div>
+          </div>
+        `);
+      }
+      weekLayout.innerHTML = cols.join("");
+      return;
+    }
+
     document.getElementById("cal-month-label").textContent = monthFmt.format(new Date(calYear, calMonth, 1));
 
     const grid = document.getElementById("cal-grid");
     const firstOfMonth = new Date(calYear, calMonth, 1);
     const startWeekday = (firstOfMonth.getDay() + 6) % 7; // Mon=0
     const startDate = new Date(calYear, calMonth, 1 - startWeekday);
-    const today = todayISO();
 
     const cells = [];
     for (let i = 0; i < 42; i++) {
@@ -762,42 +929,79 @@
     }
   }
 
+  function shopItemHTML(item) {
+    const byClass = item.by === "p2" ? "is-p2" : "is-p1";
+    const byInitial = item.by === "both" ? "½" : (state.persons[item.by]?.name || "?").charAt(0).toUpperCase();
+    return `
+      <li class="shop-item ${item.done ? "is-done" : ""}">
+        <button class="shop-check" type="button" data-toggle-shop="${item.id}" aria-label="${item.done ? "Wieder öffnen" : "Abhaken"}">
+          ${item.done ? "✓" : ""}
+        </button>
+        <div class="shop-content">
+          <span class="shop-title">${escapeHTML(item.title)}</span>
+          ${item.qty ? `<span class="shop-qty">${escapeHTML(item.qty)}</span>` : ""}
+          ${item.category && !shoppingGrouped ? `<span class="shop-cat-badge">${escapeHTML(item.category)}</span>` : ""}
+        </div>
+        <span class="shop-by ${byClass}" title="Hinzugefügt von ${escapeHTML(whoLabel(item.by))}">${byInitial}</span>
+        <button class="shop-del" type="button" data-del-shop="${item.id}" aria-label="Entfernen">×</button>
+      </li>
+    `;
+  }
+
   function renderShopping() {
-    const list = document.getElementById("shopping-list");
+    const listWrap = document.getElementById("shopping-list");
     const openCount = state.shopping.filter(i => !i.done).length;
     const doneCount = state.shopping.length - openCount;
     document.getElementById("shopping-summary").textContent = `${openCount} offen · ${doneCount} erledigt`;
     document.getElementById("clear-checked-btn").disabled = doneCount === 0;
 
+    const grpBtn = document.getElementById("shopping-group-btn");
+    if (grpBtn) grpBtn.classList.toggle("is-active", shoppingGrouped);
+
+    // Favorites chips
+    const favsEl = document.getElementById("shopping-favs");
+    if (favsEl) {
+      favsEl.innerHTML = (state.favItems || []).map((fav, idx) => `
+        <span class="fav-chip" data-add-fav="${escapeHTML(fav)}">
+          + ${escapeHTML(fav)}
+          <button class="fav-chip-del" type="button" data-del-fav="${idx}" aria-label="Vorlage entfernen">×</button>
+        </span>
+      `).join("");
+    }
+
     let items = [...state.shopping];
     if (shoppingFilter === "open") items = items.filter(i => !i.done);
     if (shoppingFilter === "done") items = items.filter(i => i.done);
 
-    // Open items first
     items.sort((a, b) => Number(a.done) - Number(b.done));
 
     if (!items.length) {
-      list.innerHTML = `<li class="empty-state">${shoppingFilter === "done" ? "Noch nichts erledigt." : "Die Einkaufsliste ist leer."}</li>`;
+      listWrap.innerHTML = `<div class="empty-state">${shoppingFilter === "done" ? "Noch nichts erledigt." : "Die Einkaufsliste ist leer."}</div>`;
       return;
     }
 
-    list.innerHTML = items.map(item => {
-      const byClass = item.by === "p2" ? "is-p2" : "is-p1";
-      const byInitial = item.by === "both" ? "½" : (state.persons[item.by]?.name || "?").charAt(0).toUpperCase();
-      return `
-        <li class="shop-item ${item.done ? "is-done" : ""}">
-          <button class="shop-check" type="button" data-toggle-shop="${item.id}" aria-label="${item.done ? "Wieder öffnen" : "Abhaken"}">
-            ${item.done ? "✓" : ""}
-          </button>
-          <div class="shop-content">
-            <span class="shop-title">${escapeHTML(item.title)}</span>
-            ${item.qty ? `<span class="shop-qty">${escapeHTML(item.qty)}</span>` : ""}
-          </div>
-          <span class="shop-by ${byClass}" title="Hinzugefügt von ${escapeHTML(whoLabel(item.by))}">${byInitial}</span>
-          <button class="shop-del" type="button" data-del-shop="${item.id}" aria-label="Entfernen">×</button>
-        </li>
-      `;
-    }).join("");
+    if (!shoppingGrouped) {
+      listWrap.innerHTML = `<ul class="shopping-list">${items.map(shopItemHTML).join("")}</ul>`;
+      return;
+    }
+
+    const groups = {};
+    items.forEach(item => {
+      const cat = item.category || "Ohne Kategorie";
+      (groups[cat] ||= []).push(item);
+    });
+    const order = ["Obst & Gemüse", "Kühlregal", "Vorrat", "Drogerie", "Sonstiges", "Ohne Kategorie"];
+    const sortedCats = Object.keys(groups).sort((a, b) => {
+      const ia = order.indexOf(a); const ib = order.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+    listWrap.innerHTML = sortedCats.map(cat => `
+      <div>
+        <div class="shop-group-title">${escapeHTML(cat)}</div>
+        <ul class="shopping-list">${groups[cat].map(shopItemHTML).join("")}</ul>
+      </div>
+    `).join("");
   }
 
   function renderSavings() {
@@ -820,6 +1024,32 @@
       const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
       const done = g.saved >= g.target && g.target > 0;
       const deadlineText = g.deadline ? `Ziel: ${dayShortFmt.format(parseISODate(g.deadline))}` : "Ohne Zieldatum";
+
+      let monthlyTip = "";
+      if (!done && g.deadline) {
+        const dLeft = daysUntil(g.deadline);
+        if (dLeft > 0) {
+          const months = Math.max(1, dLeft / 30.437);
+          const perMonth = (g.target - g.saved) / months;
+          monthlyTip = `~${eur.format(Math.ceil(perMonth))} / Monat`;
+        }
+      }
+
+      const hist = Array.isArray(g.history) ? g.history.slice(0, 6) : [];
+      const historyHTML = hist.length ? `
+        <details class="goal-history">
+          <summary>Verlauf (${hist.length})</summary>
+          <div class="goal-history-list">
+            ${hist.map(h => `
+              <div class="goal-history-row">
+                <span>${h.amount >= 0 ? "+" : ""}${eur.format(h.amount)} · ${escapeHTML(whoLabel(h.by))}</span>
+                <span>${escapeHTML(h.date || "")}</span>
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      ` : "";
+
       return `
         <article class="card goal-card">
           <div class="goal-head">
@@ -836,7 +1066,10 @@
           <div class="progress-track">
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
-          ${done ? `<div><span class="goal-done-badge">Ziel erreicht!</span></div>` : ""}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${done ? `<span class="goal-done-badge">Ziel erreicht!</span>` : ""}
+            ${monthlyTip ? `<span class="goal-monthly-tip">${monthlyTip}</span>` : ""}
+          </div>
           <div class="goal-quick-add">
             <button class="btn btn-subtle" type="button" data-deposit-goal="${g.id}" data-amount="10">+10 €</button>
             <button class="btn btn-subtle" type="button" data-deposit-goal="${g.id}" data-amount="25">+25 €</button>
@@ -846,9 +1079,44 @@
             <input type="number" step="0.01" placeholder="Betrag (€, z. B. 40 oder -20)" required />
             <button class="btn btn-primary" type="submit">Buchen</button>
           </form>
+          ${historyHTML}
         </article>
       `;
     }).join("");
+  }
+
+  function renderWe() {
+    const mealList = document.getElementById("meal-plan-list");
+    if (mealList) {
+      const todayJs = new Date().getDay();
+      mealList.innerHTML = WEEK_DAYS.map(wd => {
+        const val = state.meals[wd.key] || "";
+        return `
+          <div class="meal-row ${wd.jsDay === todayJs ? "is-today" : ""}">
+            <span class="meal-day">${wd.label}</span>
+            <input type="text" data-meal-day="${wd.key}" value="${escapeHTML(val)}" placeholder="z. B. Pasta, Burger…" />
+            <button class="btn btn-subtle btn-xs" type="button" data-meal-to-shop="${wd.key}" title="Auf die Einkaufsliste">→ Einkauf</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const notesList = document.getElementById("notes-list");
+    if (notesList) {
+      if (!state.notes.length) {
+        notesList.innerHTML = `<div class="empty-state">Noch keine gemeinsamen Ideen gemerkt.</div>`;
+      } else {
+        const sorted = [...state.notes].sort((a, b) => Number(a.done) - Number(b.done));
+        notesList.innerHTML = sorted.map(n => `
+          <div class="note-item ${n.done ? "is-done" : ""}">
+            <button class="shop-check" type="button" data-toggle-note="${n.id}" aria-label="Abhaken">${n.done ? "✓" : ""}</button>
+            <span class="note-title">${escapeHTML(n.title)}</span>
+            <span class="note-tag">${escapeHTML(n.tag || "Idee")}</span>
+            <button class="shop-del" type="button" data-del-note="${n.id}" aria-label="Entfernen">×</button>
+          </div>
+        `).join("");
+      }
+    }
   }
 
   /* Modals */
@@ -860,6 +1128,8 @@
     document.getElementById("event-date").value = eventObj ? eventObj.date : defaultDate;
     document.getElementById("event-time").value = eventObj ? (eventObj.time || "") : "";
     document.getElementById("event-repeat").value = eventObj ? (eventObj.repeat || "") : "";
+    document.getElementById("event-repeat-until").value = eventObj ? (eventObj.repeatUntil || "") : "";
+    document.getElementById("event-countdown").checked = Boolean(eventObj && eventObj.countdown);
     document.getElementById("event-note").value = eventObj ? (eventObj.note || "") : "";
     const whoVal = eventObj ? eventObj.who : "both";
     const radio = document.querySelector(`input[name="event-who"][value="${whoVal}"]`);
@@ -980,13 +1250,14 @@
     }
   }
 
-  function addShoppingItem(title, qty = "") {
+  function addShoppingItem(title, qty = "", category = "") {
     const clean = title.trim();
     if (!clean) return;
     const item = {
       id: uid(),
       title: clean,
       qty: qty.trim(),
+      category: category || "",
       done: false,
       by: state.activePerson
     };
@@ -1001,6 +1272,12 @@
     const goal = state.goals.find(g => g.id === goalId);
     if (!goal || Number.isNaN(amount)) return;
     goal.saved = Math.max(0, Number((Number(goal.saved) + amount).toFixed(2)));
+    const entry = {
+      amount: Number(amount.toFixed(2)),
+      by: state.activePerson,
+      date: new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })
+    };
+    goal.history = [entry, ...(Array.isArray(goal.history) ? goal.history : [])].slice(0, 20);
     saveState();
     render();
     syncUpsertGoal(goal);
@@ -1117,15 +1394,38 @@
   document.getElementById("savings-add-btn").addEventListener("click", () => openGoalModal(null));
 
   document.getElementById("cal-prev").addEventListener("click", () => {
-    calMonth -= 1;
-    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    if (calMode === "week") {
+      const d = parseISODate(selectedDate);
+      d.setDate(d.getDate() - 7);
+      selectedDate = formatDateISO(d);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+    } else {
+      calMonth -= 1;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    }
     renderCalendar();
   });
 
   document.getElementById("cal-next").addEventListener("click", () => {
-    calMonth += 1;
-    if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    if (calMode === "week") {
+      const d = parseISODate(selectedDate);
+      d.setDate(d.getDate() + 7);
+      selectedDate = formatDateISO(d);
+      calYear = d.getFullYear();
+      calMonth = d.getMonth();
+    } else {
+      calMonth += 1;
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    }
     renderCalendar();
+  });
+
+  document.querySelectorAll("[data-cal-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      calMode = btn.dataset.calMode;
+      renderCalendar();
+    });
   });
 
   document.getElementById("cal-today").addEventListener("click", () => {
@@ -1147,10 +1447,59 @@
     e.preventDefault();
     const titleEl = document.getElementById("shopping-title");
     const qtyEl = document.getElementById("shopping-qty");
-    addShoppingItem(titleEl.value, qtyEl.value);
+    const catEl = document.getElementById("shopping-category");
+    addShoppingItem(titleEl.value, qtyEl.value, catEl ? catEl.value : "");
     titleEl.value = "";
     qtyEl.value = "";
     titleEl.focus();
+  });
+
+  document.getElementById("shopping-group-btn").addEventListener("click", () => {
+    shoppingGrouped = !shoppingGrouped;
+    renderShopping();
+  });
+
+  document.getElementById("add-fav-btn").addEventListener("click", () => {
+    const name = prompt("Neue Schnell-Vorlage für die Einkaufsliste:");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    if (!state.favItems.includes(clean)) {
+      state.favItems.push(clean);
+      saveState();
+      renderShopping();
+      syncRoomNames();
+      showToast(`Vorlage „${clean}“ gespeichert`);
+    }
+  });
+
+  document.getElementById("note-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const titleEl = document.getElementById("note-title");
+    const tagEl = document.getElementById("note-tag");
+    const title = titleEl.value.trim();
+    if (!title) return;
+    state.notes.unshift({
+      id: uid(),
+      title,
+      tag: tagEl.value || "Idee",
+      done: false
+    });
+    titleEl.value = "";
+    saveState();
+    renderWe();
+    syncRoomNames();
+    showToast("Idee gemerkt");
+  });
+
+  document.addEventListener("change", e => {
+    const mealInput = e.target.closest("[data-meal-day]");
+    if (mealInput) {
+      state.meals[mealInput.dataset.mealDay] = mealInput.value.trim();
+      saveState();
+      renderOverview();
+      syncRoomNames();
+      showToast("Essensplan gespeichert");
+    }
   });
 
   document.querySelectorAll("[data-filter]").forEach(btn => {
@@ -1221,6 +1570,61 @@
     const depBtn = e.target.closest("[data-deposit-goal]");
     if (depBtn) {
       depositToGoal(depBtn.dataset.depositGoal, Number(depBtn.dataset.amount));
+      return;
+    }
+
+    const addOnDate = e.target.closest("[data-add-on-date]");
+    if (addOnDate) {
+      openEventModal(null, addOnDate.dataset.addOnDate);
+      return;
+    }
+
+    const delFav = e.target.closest("[data-del-fav]");
+    if (delFav) {
+      e.stopPropagation();
+      const idx = Number(delFav.dataset.delFav);
+      state.favItems.splice(idx, 1);
+      saveState();
+      renderShopping();
+      syncRoomNames();
+      return;
+    }
+
+    const addFav = e.target.closest("[data-add-fav]");
+    if (addFav) {
+      addShoppingItem(addFav.dataset.addFav);
+      return;
+    }
+
+    const mealToShop = e.target.closest("[data-meal-to-shop]");
+    if (mealToShop) {
+      const meal = (state.meals[mealToShop.dataset.mealToShop] || "").trim();
+      if (!meal) {
+        showToast("Erst ein Gericht eintragen");
+        return;
+      }
+      addShoppingItem(meal, "", "Vorrat");
+      return;
+    }
+
+    const toggleNote = e.target.closest("[data-toggle-note]");
+    if (toggleNote) {
+      const n = state.notes.find(x => x.id === toggleNote.dataset.toggleNote);
+      if (n) {
+        n.done = !n.done;
+        saveState();
+        renderWe();
+        syncRoomNames();
+      }
+      return;
+    }
+
+    const delNote = e.target.closest("[data-del-note]");
+    if (delNote) {
+      state.notes = state.notes.filter(x => x.id !== delNote.dataset.delNote);
+      saveState();
+      renderWe();
+      syncRoomNames();
     }
   });
 
@@ -1247,6 +1651,8 @@
       date: document.getElementById("event-date").value,
       time: document.getElementById("event-time").value,
       repeat: document.getElementById("event-repeat").value || "",
+      repeatUntil: document.getElementById("event-repeat-until").value || "",
+      countdown: Boolean(document.getElementById("event-countdown").checked),
       who: document.querySelector('input[name="event-who"]:checked').value,
       note: document.getElementById("event-note").value.trim()
     };
@@ -1281,12 +1687,14 @@
   document.getElementById("goal-form").addEventListener("submit", e => {
     e.preventDefault();
     const id = document.getElementById("goal-id").value;
+    const existing = id ? state.goals.find(x => x.id === id) : null;
     const payload = {
       id: id || uid(),
       title: document.getElementById("goal-title").value.trim(),
       target: Math.max(1, Number(document.getElementById("goal-target").value)),
       saved: Math.max(0, Number(document.getElementById("goal-saved").value || 0)),
-      deadline: document.getElementById("goal-deadline").value
+      deadline: document.getElementById("goal-deadline").value,
+      history: existing && Array.isArray(existing.history) ? existing.history : []
     };
     if (!payload.title) return;
     if (id) {

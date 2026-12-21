@@ -5,6 +5,9 @@ create table if not exists public.planner_rooms (
   code text primary key,
   p1_name text not null default 'Alex',
   p2_name text not null default 'Sam',
+  meals jsonb not null default '{}'::jsonb,
+  notes jsonb not null default '[]'::jsonb,
+  fav_items jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 
@@ -17,6 +20,8 @@ create table if not exists public.planner_events (
   who text not null default 'both',
   note text not null default '',
   repeat text not null default '',
+  repeat_until text not null default '',
+  countdown boolean not null default false,
   updated_at timestamptz not null default now()
 );
 
@@ -25,6 +30,7 @@ create table if not exists public.planner_shopping (
   room_code text not null references public.planner_rooms(code) on delete cascade,
   title text not null,
   qty text not null default '',
+  category text not null default '',
   done boolean not null default false,
   by text not null default 'p1',
   updated_at timestamptz not null default now()
@@ -37,6 +43,7 @@ create table if not exists public.planner_goals (
   target numeric not null default 1,
   saved numeric not null default 0,
   deadline text not null default '',
+  history jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 

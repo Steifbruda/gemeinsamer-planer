@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=4" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=4" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -29,13 +29,14 @@
       </div>
 
       <nav class="nav-tabs" aria-label="Hauptnavigation">
-        <button class="nav-tab is-active" data-view="overview" type="button">Übersicht</button>
+        <button class="nav-tab is-active" data-view="overview" type="button">Start</button>
         <button class="nav-tab" data-view="calendar" type="button">Kalender</button>
         <button class="nav-tab" data-view="shopping" type="button">
           Einkauf
           <span class="nav-badge" id="shopping-badge" hidden>0</span>
         </button>
-        <button class="nav-tab" data-view="savings" type="button">Sparziele</button>
+        <button class="nav-tab" data-view="savings" type="button">Sparen</button>
+        <button class="nav-tab" data-view="we" type="button">Wir</button>
       </nav>
 
       <div class="topbar-actions">
@@ -99,12 +100,14 @@
           </div>
         </div>
 
+        <div id="overview-countdowns" class="countdown-strip" hidden></div>
+
         <div class="overview-grid">
           <!-- Upcoming Events Card -->
           <article class="card">
             <div class="card-head">
               <h3>Nächste Termine</h3>
-              <button class="text-btn" data-goto="calendar" type="button">Kalender öffnen →</button>
+              <button class="text-btn" data-goto="calendar" type="button">Kalender →</button>
             </div>
             <div id="overview-events" class="stack-list"></div>
             <button class="btn btn-subtle btn-full mt-sm" id="overview-add-event" type="button">+ Termin hinzufügen</button>
@@ -114,13 +117,22 @@
           <article class="card">
             <div class="card-head">
               <h3>Einkaufsliste</h3>
-              <button class="text-btn" data-goto="shopping" type="button">Alle anzeigen →</button>
+              <button class="text-btn" data-goto="shopping" type="button">Alle →</button>
             </div>
             <form class="inline-add" id="overview-shopping-form">
               <input type="text" id="overview-shopping-input" placeholder="Schnell hinzufügen (z. B. Hafermilch)…" autocomplete="off" />
-              <button class="btn btn-primary" type="submit">Hinzufügen</button>
+              <button class="btn btn-primary" type="submit">+</button>
             </form>
             <div id="overview-shopping" class="stack-list mt-sm"></div>
+          </article>
+
+          <!-- Today's Meal Banner -->
+          <article class="card card-span-2 meal-today-card">
+            <div class="meal-today-left">
+              <span class="stat-label">Heute auf dem Speiseplan</span>
+              <strong id="overview-meal-text">Noch nichts geplant</strong>
+            </div>
+            <button class="btn btn-subtle" data-goto="we" type="button">Wochenplan →</button>
           </article>
 
           <!-- Savings Preview Card -->
@@ -142,10 +154,14 @@
             <p class="muted">Termine für euch beide auf einen Blick.</p>
           </div>
           <div class="calendar-controls">
+            <div class="segmented" role="tablist" aria-label="Kalenderansicht">
+              <button class="seg-btn is-active" data-cal-mode="month" type="button">Monat</button>
+              <button class="seg-btn" data-cal-mode="week" type="button">Woche</button>
+            </div>
             <div class="month-nav">
-              <button class="icon-btn" id="cal-prev" type="button" aria-label="Vorheriger Monat">‹</button>
+              <button class="icon-btn" id="cal-prev" type="button" aria-label="Zurück">‹</button>
               <strong id="cal-month-label">Monat</strong>
-              <button class="icon-btn" id="cal-next" type="button" aria-label="Nächster Monat">›</button>
+              <button class="icon-btn" id="cal-next" type="button" aria-label="Weiter">›</button>
             </div>
             <button class="btn btn-subtle" id="cal-today" type="button">Heute</button>
             <button class="btn btn-primary" id="cal-add-btn" type="button">+ Termin</button>
@@ -154,11 +170,11 @@
 
         <div class="legend-row">
           <span class="legend-item"><i class="legend-dot is-both"></i> Beide</span>
-          <span class="legend-item"><i class="legend-dot is-p1"></i> <span id="legend-p1">Alex</span></span>
-          <span class="legend-item"><i class="legend-dot is-p2"></i> <span id="legend-p2">Sam</span></span>
+          <span class="legend-item"><i class="legend-dot is-p1"></i> <span id="legend-p1">Person 1</span></span>
+          <span class="legend-item"><i class="legend-dot is-p2"></i> <span id="legend-p2">Person 2</span></span>
         </div>
 
-        <div class="calendar-layout">
+        <div class="calendar-layout" id="cal-month-layout">
           <div class="card calendar-card">
             <div class="cal-weekdays" aria-hidden="true">
               <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
@@ -174,6 +190,8 @@
             <div id="agenda-list" class="stack-list"></div>
           </aside>
         </div>
+
+        <div class="week-grid" id="cal-week-layout" hidden></div>
       </section>
 
       <!-- SHOPPING -->
@@ -189,11 +207,25 @@
         </div>
 
         <div class="card">
-          <form class="shopping-form" id="shopping-form">
+          <form class="shopping-form-extended" id="shopping-form">
             <input type="text" id="shopping-title" placeholder="Was wird gebraucht? (z. B. Äpfel, Kaffee…)" required autocomplete="off" />
-            <input type="text" id="shopping-qty" class="input-qty" placeholder="Menge (optional)" autocomplete="off" />
+            <input type="text" id="shopping-qty" class="input-qty" placeholder="Menge" autocomplete="off" />
+            <select id="shopping-category" aria-label="Kategorie">
+              <option value="">Ohne Kategorie</option>
+              <option value="Obst & Gemüse">Obst & Gemüse</option>
+              <option value="Kühlregal">Kühlregal</option>
+              <option value="Vorrat">Vorrat</option>
+              <option value="Drogerie">Drogerie</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
             <button class="btn btn-primary" type="submit">Hinzufügen</button>
           </form>
+
+          <div class="favs-bar">
+            <span class="muted small favs-label">Schnell:</span>
+            <div class="favs-chips" id="shopping-favs"></div>
+            <button class="text-btn" type="button" id="add-fav-btn" title="Eigene Vorlage hinzufügen">+ Vorlage</button>
+          </div>
 
           <div class="filter-bar">
             <div class="segmented" role="tablist" aria-label="Filter">
@@ -201,10 +233,13 @@
               <button class="seg-btn" data-filter="open" type="button">Offen</button>
               <button class="seg-btn" data-filter="done" type="button">Erledigt</button>
             </div>
-            <span class="muted small" id="shopping-summary">0 offen</span>
+            <div class="filter-right">
+              <button class="btn btn-subtle btn-xs" id="shopping-group-btn" type="button">Gruppieren</button>
+              <span class="muted small" id="shopping-summary">0 offen</span>
+            </div>
           </div>
 
-          <ul id="shopping-list" class="shopping-list"></ul>
+          <div id="shopping-list" class="shopping-list-wrap"></div>
         </div>
       </section>
 
@@ -238,12 +273,51 @@
 
         <div id="savings-grid" class="savings-grid"></div>
       </section>
+      <!-- WE (Essensplan & Gemeinsame Ideen) -->
+      <section class="view" id="view-we" aria-label="Wir – Essensplan & Ideen">
+        <div class="view-header">
+          <div>
+            <h2>Wir zwei</h2>
+            <p class="muted">Wochenplan fürs Essen & gemeinsame Ideen auf einen Blick.</p>
+          </div>
+        </div>
+
+        <div class="we-grid">
+          <article class="card">
+            <div class="card-head">
+              <h3>Essensplan (Mo–So)</h3>
+              <span class="muted small">Mit 1 Klick auf die Einkaufsliste</span>
+            </div>
+            <div id="meal-plan-list" class="meal-plan-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Ideen & Notizen</h3>
+            </div>
+            <form class="note-form" id="note-form">
+              <input type="text" id="note-title" placeholder="Neue Idee (z. B. Thai-Restaurant, Geschenk…)" required autocomplete="off" />
+              <div class="note-form-row">
+                <select id="note-tag" aria-label="Bereich">
+                  <option value="Date">Date</option>
+                  <option value="Essen">Essen</option>
+                  <option value="Geschenk">Geschenk</option>
+                  <option value="Zuhause">Zuhause</option>
+                  <option value="Reise">Reise</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Merken</button>
+              </div>
+            </form>
+            <div id="notes-list" class="stack-list mt-sm"></div>
+          </article>
+        </div>
+      </section>
     </main>
 
     <!-- Mobile Bottom Nav -->
     <nav class="bottom-nav" aria-label="Mobile Navigation">
       <button class="bottom-tab is-active" data-view="overview" type="button">
-        <span>Übersicht</span>
+        <span>Start</span>
       </button>
       <button class="bottom-tab" data-view="calendar" type="button">
         <span>Kalender</span>
@@ -252,7 +326,10 @@
         <span>Einkauf</span>
       </button>
       <button class="bottom-tab" data-view="savings" type="button">
-        <span>Sparziele</span>
+        <span>Sparen</span>
+      </button>
+      <button class="bottom-tab" data-view="we" type="button">
+        <span>Wir</span>
       </button>
     </nav>
   </div>
@@ -279,15 +356,25 @@
           <input type="time" id="event-time" />
         </label>
       </div>
-      <label class="field">
-        <span>Wiederholung</span>
-        <select id="event-repeat">
-          <option value="">Einmalig</option>
-          <option value="weekly">Wöchentlich</option>
-          <option value="biweekly">Alle 2 Wochen</option>
-          <option value="monthly">Monatlich</option>
-          <option value="yearly">Jährlich</option>
-        </select>
+      <div class="field-row">
+        <label class="field">
+          <span>Wiederholung</span>
+          <select id="event-repeat">
+            <option value="">Einmalig</option>
+            <option value="weekly">Wöchentlich</option>
+            <option value="biweekly">Alle 2 Wochen</option>
+            <option value="monthly">Monatlich</option>
+            <option value="yearly">Jährlich</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Wiederholen bis (opt.)</span>
+          <input type="date" id="event-repeat-until" />
+        </label>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="event-countdown" />
+        <span>Als Countdown auf „Start“ anzeigen (z. B. Urlaub, Jahrestag)</span>
       </label>
       <fieldset class="field">
         <legend>Für wen?</legend>
