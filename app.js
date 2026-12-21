@@ -1393,6 +1393,280 @@
     });
   }
 
+  const RECIPE_INGREDIENTS = [
+    {
+      match: ["burger", "cheeseburger", "hamburger", "chickenburger"],
+      items: [
+        { title: "Burger-Brötchen", qty: "1 Packung" },
+        { title: "Burger-Pattys", qty: "1 Packung" },
+        { title: "Cheddar-Käse", qty: "1 Packung" },
+        { title: "Salat", qty: "1 Kopf" },
+        { title: "Tomaten", qty: "2 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Gewürzgurken", qty: "1 Glas" },
+        { title: "Burger-Soße", qty: "1 Flasche" }
+      ]
+    },
+    {
+      match: ["bolognese", "bolo", "spaghetti bolognese"],
+      items: [
+        { title: "Spaghetti", qty: "500 g" },
+        { title: "Hackfleisch", qty: "400 g" },
+        { title: "Dosentomaten", qty: "1 Dose" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Karotten", qty: "2 Stück" },
+        { title: "Tomatenmark", qty: "1 Tube" },
+        { title: "Parmesan", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["carbonara"],
+      items: [
+        { title: "Spaghetti", qty: "500 g" },
+        { title: "Speck", qty: "200 g" },
+        { title: "Eier", qty: "4 Stück" },
+        { title: "Parmesan", qty: "100 g" },
+        { title: "Pfeffer", qty: "" }
+      ]
+    },
+    {
+      match: ["pasta", "nudeln", "spaghetti", "penne"],
+      items: [
+        { title: "Nudeln", qty: "500 g" },
+        { title: "Pesto", qty: "1 Glas" },
+        { title: "Cherrytomaten", qty: "1 Schale" },
+        { title: "Parmesan", qty: "1 Stück" }
+      ]
+    },
+    {
+      match: ["lasagne"],
+      items: [
+        { title: "Lasagneplatten", qty: "1 Packung" },
+        { title: "Hackfleisch", qty: "500 g" },
+        { title: "Passata", qty: "1 Flasche" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Gouda", qty: "200 g" },
+        { title: "Sahne", qty: "200 ml" }
+      ]
+    },
+    {
+      match: ["pizza"],
+      items: [
+        { title: "Pizzateig", qty: "1 Rolle" },
+        { title: "Passata", qty: "1 Packung" },
+        { title: "Mozzarella", qty: "2 Packungen" },
+        { title: "Salami", qty: "1 Packung" },
+        { title: "Champignons", qty: "1 Schale" },
+        { title: "Rucola", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["taco", "tacos", "fajita", "fajitas", "wrap", "wraps"],
+      items: [
+        { title: "Wraps", qty: "1 Packung" },
+        { title: "Hähnchen", qty: "400 g" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Mais", qty: "1 Dose" },
+        { title: "Salat", qty: "1 Kopf" },
+        { title: "Tomaten", qty: "2 Stück" },
+        { title: "Schmand", qty: "1 Becher" },
+        { title: "Käse", qty: "1 Packung" }
+      ]
+    },
+    {
+      match: ["curry", "thai curry"],
+      items: [
+        { title: "Reis", qty: "500 g" },
+        { title: "Kokosmilch", qty: "1 Dose" },
+        { title: "Curry", qty: "Paste/Pulver" },
+        { title: "Hähnchen", qty: "400 g" },
+        { title: "Paprika", qty: "2 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Brokkoli", qty: "1 Kopf" }
+      ]
+    },
+    {
+      match: ["chili", "chili con carne"],
+      items: [
+        { title: "Hackfleisch", qty: "400 g" },
+        { title: "Dosentomaten", qty: "1 Dose" },
+        { title: "Bohnen", qty: "1 Dose" },
+        { title: "Mais", qty: "1 Dose" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Knoblauch", qty: "1 Knolle" },
+        { title: "Reis", qty: "500 g" }
+      ]
+    },
+    {
+      match: ["salat", "caesar"],
+      items: [
+        { title: "Salat", qty: "1 Kopf" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Tomaten", qty: "1 Schale" },
+        { title: "Paprika", qty: "1 Stück" },
+        { title: "Feta", qty: "1 Packung" },
+        { title: "Dressing", qty: "1 Flasche" }
+      ]
+    },
+    {
+      match: ["pfannkuchen", "pancake", "pancakes", "crepe", "crêpe"],
+      items: [
+        { title: "Mehl", qty: "500 g" },
+        { title: "Eier", qty: "4 Stück" },
+        { title: "Milch", qty: "1 l" },
+        { title: "Zucker", qty: "" },
+        { title: "Butter", qty: "" },
+        { title: "Marmelade", qty: "1 Glas" }
+      ]
+    },
+    {
+      match: ["döner", "gyros"],
+      items: [
+        { title: "Fladenbrot", qty: "1 Stück" },
+        { title: "Gyros", qty: "400 g" },
+        { title: "Salat", qty: "1 Kopf" },
+        { title: "Tomaten", qty: "2 Stück" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Schmand", qty: "1 Becher" }
+      ]
+    },
+    {
+      match: ["flammkuchen"],
+      items: [
+        { title: "Flammkuchenteig", qty: "1 Rolle" },
+        { title: "Crème fraîche", qty: "1 Becher" },
+        { title: "Speck", qty: "1 Packung" },
+        { title: "Zwiebeln", qty: "2 Stück" }
+      ]
+    },
+    {
+      match: ["risotto"],
+      items: [
+        { title: "Risottoreis", qty: "300 g" },
+        { title: "Gemüsebrühe", qty: "1 l" },
+        { title: "Zwiebeln", qty: "1 Stück" },
+        { title: "Weißwein", qty: "1 Flasche" },
+        { title: "Parmesan", qty: "100 g" },
+        { title: "Butter", qty: "" }
+      ]
+    },
+    {
+      match: ["schnitzel"],
+      items: [
+        { title: "Schnitzel", qty: "2 Stück" },
+        { title: "Paniermehl", qty: "1 Packung" },
+        { title: "Mehl", qty: "" },
+        { title: "Eier", qty: "2 Stück" },
+        { title: "Zitrone", qty: "1 Stück" },
+        { title: "Kartoffeln", qty: "1 kg" }
+      ]
+    },
+    {
+      match: ["rührei", "omelett", "omelette", "spiegelei"],
+      items: [
+        { title: "Eier", qty: "6 Stück" },
+        { title: "Butter", qty: "" },
+        { title: "Brot", qty: "1 Laib" },
+        { title: "Schnittlauch", qty: "1 Bund" }
+      ]
+    },
+    {
+      match: ["käsespätzle", "kässpätzle", "spätzle"],
+      items: [
+        { title: "Spätzle", qty: "500 g" },
+        { title: "Käse", qty: "250 g" },
+        { title: "Zwiebeln", qty: "2 Stück" },
+        { title: "Butter", qty: "" }
+      ]
+    },
+    {
+      match: ["bowl", "poke"],
+      items: [
+        { title: "Reis", qty: "500 g" },
+        { title: "Avocado", qty: "1 Stück" },
+        { title: "Gurke", qty: "1 Stück" },
+        { title: "Karotten", qty: "2 Stück" },
+        { title: "Lachs", qty: "250 g" },
+        { title: "Sojasoße", qty: "1 Flasche" }
+      ]
+    },
+    {
+      match: ["suppe", "kartoffelsuppe", "gemüsesuppe"],
+      items: [
+        { title: "Kartoffeln", qty: "1 kg" },
+        { title: "Karotten", qty: "3 Stück" },
+        { title: "Lauch", qty: "1 Stange" },
+        { title: "Gemüsebrühe", qty: "1 Packung" },
+        { title: "Sahne", qty: "200 ml" }
+      ]
+    },
+    {
+      match: ["hotdog", "hot dog"],
+      items: [
+        { title: "Hotdog-Brötchen", qty: "1 Packung" },
+        { title: "Würstchen", qty: "1 Packung" },
+        { title: "Röstzwiebeln", qty: "1 Dose" },
+        { title: "Gewürzgurken", qty: "1 Glas" },
+        { title: "Ketchup", qty: "" },
+        { title: "Senf", qty: "" }
+      ]
+    }
+  ];
+
+  function findRecipeIngredients(mealName) {
+    const clean = String(mealName || "").toLowerCase().trim();
+    if (!clean) return null;
+    for (const recipe of RECIPE_INGREDIENTS) {
+      if (recipe.match.some(m => clean.includes(m))) {
+        return recipe.items;
+      }
+    }
+    return null;
+  }
+
+  function addMealToShoppingList(mealName) {
+    const clean = String(mealName || "").trim();
+    if (!clean) return;
+    const ingredients = findRecipeIngredients(clean);
+    if (!ingredients) {
+      addShoppingItem(clean, "", "");
+      return;
+    }
+
+    const existingOpen = new Set(
+      state.shopping.filter(i => !i.done).map(i => i.title.toLowerCase().trim())
+    );
+    const added = [];
+    ingredients.forEach(ing => {
+      const key = ing.title.toLowerCase().trim();
+      if (existingOpen.has(key)) return;
+      const item = {
+        id: uid(),
+        title: ing.title,
+        qty: ing.qty || "",
+        category: detectCategory(ing.title),
+        done: false,
+        by: state.activePerson
+      };
+      state.shopping.unshift(item);
+      existingOpen.add(key);
+      added.push(item);
+    });
+
+    if (!added.length) {
+      showToast(`Alle Zutaten für „${clean}“ stehen schon auf der Liste`);
+      return;
+    }
+
+    saveState();
+    render();
+    added.forEach(item => syncUpsertShopping(item));
+    showToast(`${added.length} Zutaten für „${clean}“ hinzugefügt!`);
+  }
+
   function addShoppingItem(title, qty = "", category = "") {
     const clean = title.trim();
     if (!clean) return;
@@ -1774,7 +2048,7 @@
         showToast("Erst ein Gericht eintragen");
         return;
       }
-      addShoppingItem(meal, "", "");
+      addMealToShoppingList(meal);
       return;
     }
 
