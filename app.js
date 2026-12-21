@@ -1493,6 +1493,7 @@
     btn.addEventListener("click", () => {
       shoppingSubTab = btn.dataset.shopTab;
       renderShopping();
+      if (shoppingSubTab === "meals") renderWe();
     });
   });
 
