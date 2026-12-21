@@ -1,15 +1,15 @@
-const CACHE_NAME = "zuzweit-shell-v3";
+const CACHE_NAME = "zuzweit-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
+  "./styles.css?v=4",
   "./config.js",
   "./app.js",
-  "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./manifest.webmanifest?v=4",
+  "./icons/icon.svg?v=4",
+  "./icons/icon-192.png?v=4",
+  "./icons/icon-512.png?v=4",
+  "./icons/apple-touch-icon.png?v=4"
 ];
 
 self.addEventListener("install", event => {
