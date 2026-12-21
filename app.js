@@ -21,72 +21,12 @@
     return {
       activePerson: "p1",
       persons: {
-        p1: { name: "Alex" },
-        p2: { name: "Sam" }
+        p1: { name: "Person 1" },
+        p2: { name: "Person 2" }
       },
-      events: [
-        {
-          id: uid(),
-          title: "Gemeinsam kochen",
-          date: todayISO(),
-          time: "19:00",
-          who: "both",
-          note: "Pasta mit Zitronensauce"
-        },
-        {
-          id: uid(),
-          title: "Wocheneinkauf",
-          date: addDaysISO(2),
-          time: "10:30",
-          who: "both",
-          note: "Wochenmarkt + Supermarkt"
-        },
-        {
-          id: uid(),
-          title: "Sportkurs",
-          date: addDaysISO(3),
-          time: "18:00",
-          who: "p1",
-          note: ""
-        },
-        {
-          id: uid(),
-          title: "Zahnarzt",
-          date: addDaysISO(5),
-          time: "09:15",
-          who: "p2",
-          note: "Kontrolle"
-        }
-      ],
-      shopping: [
-        { id: uid(), title: "Hafermilch", qty: "2×", done: false, by: "p1" },
-        { id: uid(), title: "Zitronen", qty: "3 Stück", done: false, by: "p2" },
-        { id: uid(), title: "Spaghetti", qty: "500 g", done: true, by: "p1" },
-        { id: uid(), title: "Kaffeebohnen", qty: "1 kg", done: false, by: "both" }
-      ],
-      goals: [
-        {
-          id: uid(),
-          title: "Kurztrip Lissabon",
-          target: 1400,
-          saved: 620,
-          deadline: addDaysISO(150)
-        },
-        {
-          id: uid(),
-          title: "Neues Sofa",
-          target: 1800,
-          saved: 450,
-          deadline: ""
-        },
-        {
-          id: uid(),
-          title: "Notgroschen",
-          target: 3000,
-          saved: 1850,
-          deadline: ""
-        }
-      ]
+      events: [],
+      shopping: [],
+      goals: []
     };
   }
 
@@ -1204,12 +1144,15 @@
   });
 
   document.getElementById("reset-btn").addEventListener("click", () => {
+    const keepNames = { p1: state.persons.p1.name, p2: state.persons.p2.name };
     state = createSeedState();
+    state.persons.p1.name = keepNames.p1;
+    state.persons.p2.name = keepNames.p2;
     saveState();
     render();
     if (isSyncActive()) syncPushAll(true).catch(() => setSyncStatus("error"));
     document.getElementById("settings-modal").close();
-    showToast("Beispieldaten geladen");
+    showToast("Alle Einträge geleert");
   });
 
   render();
